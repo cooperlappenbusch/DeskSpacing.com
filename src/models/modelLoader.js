@@ -103,6 +103,13 @@ export function createModelLoader({
           child.material = Array.isArray(child.material)
             ? child.material.map(copy)
             : copy(child.material);
+          if (products[product].lightOLED && child.name === 'OLED') {
+            const material = child.material;
+            material.color.setHex(0xffffff);
+            material.opacity = 1;
+            material.emissive.setHex(0xffffff);
+            material.emissiveMap = material.map;
+          }
         });
         let released = false;
         return {

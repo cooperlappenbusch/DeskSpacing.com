@@ -35,8 +35,22 @@ function deskSpacingClamp(filename, x, rearClampInset = 1.4) {
   };
 }
 
+// These GLBs use the bottom of the clamp as their vertical origin.
+function deskSpacingRaisedClamp(filename, contactY, rearEdgeInset) {
+  const product = deskSpacingClamp(filename, 0, rearEdgeInset * metersToInches);
+  product.position[2] += product.rearClampInset - 1.4;
+  product.modelTransform.position[1] = -contactY * metersToInches;
+  return product;
+}
+
 function desktopMousepad(filename) {
   return deskSpacingModel(filename, 'Mousepad', [0, desktopY, -51.5], {
+    deskRelative: true,
+  });
+}
+
+function desktopLaptop(filename, z = -54) {
+  return deskSpacingModel(filename, 'Laptop', [-18, desktopY, z], {
     deskRelative: true,
   });
 }
@@ -60,6 +74,163 @@ function baloloCockpit(finish) {
 
 // Stable IDs, authored origins and asset paths are part of the legacy sharing contract.
 export const products = {
+  alienwareAw3926qwFactoryStandScreenOff: deskSpacingMonitor(
+    'alienware_aw3926qw_factory_stand_screen_off',
+    0,
+    desktopY,
+    -54,
+  ),
+  alienwareAw3926qwFactoryStandScreenOn: {
+    ...deskSpacingMonitor(
+      'alienware_aw3926qw_factory_stand_screen_on',
+      0,
+      desktopY,
+      -54,
+    ),
+    lightOLED: true,
+  },
+  alienwareAw3926qwHxLeftScreenOff: deskSpacingRaisedClamp(
+    'alienware_aw3926qw_hx_left_screen_off',
+    0.075,
+    0.257,
+  ),
+  alienwareAw3926qwHxLeftScreenOn: {
+    ...deskSpacingRaisedClamp(
+      'alienware_aw3926qw_hx_left_screen_on',
+      0.075,
+      0.257,
+    ),
+    lightOLED: true,
+  },
+  lg39gx950bFactoryStandScreenOff: deskSpacingMonitor(
+    'lg_39gx950b_factory_stand_screen_off',
+    0,
+    desktopY,
+    -54,
+  ),
+  lg39gx950bFactoryStandScreenOn: {
+    ...deskSpacingMonitor(
+      'lg_39gx950b_factory_stand_screen_on',
+      0,
+      desktopY,
+      -54,
+    ),
+    lightOLED: true,
+  },
+  lg39gx950bHxLeftScreenOff: deskSpacingRaisedClamp(
+    'lg_39gx950b_hx_left_screen_off',
+    0.074,
+    0.254,
+  ),
+  lg39gx950bHxLeftScreenOn: {
+    ...deskSpacingRaisedClamp('lg_39gx950b_hx_left_screen_on', 0.074, 0.254),
+    lightOLED: true,
+  },
+  asusPg32ucwmXg32ucwmgErgotronHxScreenOff: deskSpacingRaisedClamp(
+    'asus_pg32ucwm_xg32ucwmg_ergotron_hx_screen_off',
+    0.066,
+    0.146,
+  ),
+  asusPg32ucwmXg32ucwmgErgotronHxScreenOn: deskSpacingRaisedClamp(
+    'asus_pg32ucwm_xg32ucwmg_ergotron_hx_screen_on',
+    0.066,
+    0.146,
+  ),
+  dellU3225qeDualErgotronHxScreenOn: deskSpacingRaisedClamp(
+    'dell_u3225qe_dual_ergotron_hx_screen_on',
+    0.066,
+    0.146,
+  ),
+  finalmouseUltralightxGuardianLion: deskSpacingModel(
+    'finalmouse_ultralightx_guardian_lion',
+    'Mouse',
+    [9, desktopY + 0.15, -50],
+    { deskRelative: true },
+  ),
+  logitechGProXSuperlight2Black: deskSpacingModel(
+    'logitech_g_pro_x_superlight_2_black',
+    'Mouse',
+    [9, desktopY + 0.15, -50],
+    { deskRelative: true },
+  ),
+  logitechMxMaster4Graphite: deskSpacingModel(
+    'logitech_mx_master_4_graphite',
+    'Mouse',
+    [9, desktopY + 0.15, -50],
+    { deskRelative: true },
+  ),
+  lenovoLegion27qd10LandscapeScreenOff: deskSpacingMonitor(
+    'lenovo_legion_27qd10_landscape_screen_off',
+    0,
+    desktopY,
+    -54,
+  ),
+  lenovoLegion27qd10LandscapeScreenOn: deskSpacingMonitor(
+    'lenovo_legion_27qd10_landscape_screen_on',
+    0,
+    desktopY,
+    -54,
+  ),
+  lenovoLegion27qd10PortraitScreenOff: deskSpacingMonitor(
+    'lenovo_legion_27qd10_portrait_screen_off',
+    0,
+    desktopY,
+    -54,
+  ),
+  lenovoLegion27qd10PortraitScreenOn: deskSpacingMonitor(
+    'lenovo_legion_27qd10_portrait_screen_on',
+    0,
+    desktopY,
+    -54,
+  ),
+  linoleumTabletop160x80Mushroom: deskSpacingModel(
+    'linoleum_tabletop_160x80_mushroom',
+    'FurnitureDeskNoSelect',
+    [0, gertonBottomY, -53],
+  ),
+  linoleumTabletop160x80Olive: deskSpacingModel(
+    'linoleum_tabletop_160x80_olive',
+    'FurnitureDeskNoSelect',
+    [0, gertonBottomY, -53],
+  ),
+  linoleumTabletop180x80Mushroom: deskSpacingModel(
+    'linoleum_tabletop_180x80_mushroom',
+    'FurnitureDeskNoSelect',
+    [0, gertonBottomY, -53],
+  ),
+  linoleumTabletop180x80PebbleGrey: deskSpacingModel(
+    'linoleum_tabletop_180x80_pebble_grey',
+    'FurnitureDeskNoSelect',
+    [0, gertonBottomY, -53],
+  ),
+  samsungOdysseyNeoG957HxLeftScreenOn: deskSpacingRaisedClamp(
+    'samsung_odyssey_neo_g9_57_hx_left_screen_on',
+    0.077,
+    0.26,
+  ),
+  samsungOdysseyNeoG957FactoryStandScreenOff: deskSpacingMonitor(
+    'samsung_odyssey_neo_g9_57_factory_stand_screen_off',
+    0,
+    desktopY,
+    -54,
+  ),
+  samsungOdysseyNeoG957FactoryStandScreenOn: deskSpacingMonitor(
+    'samsung_odyssey_neo_g9_57_factory_stand_screen_on',
+    0,
+    desktopY,
+    -54,
+  ),
+  samsungOdysseyNeoG957HxLeftScreenOff: deskSpacingRaisedClamp(
+    'samsung_odyssey_neo_g9_57_hx_left_screen_off',
+    0.077,
+    0.26,
+  ),
+  thorZoneNanoqRVerticalGraphite: deskSpacingModel(
+    'thor_zone_nanoq_r_vertical_graphite',
+    'Computer',
+    [19, desktopY, -52],
+    { deskRelative: true },
+  ),
   ikeaGertonBeech: deskSpacingModel(
     'ikea_gerton_beech_155x75',
     'FurnitureDeskNoSelect',
@@ -203,11 +374,19 @@ export const products = {
     0,
     0.035 * metersToInches,
   ),
-  macBookPro14Clamshell: deskSpacingModel(
-    'macbook_pro_14_clamshell_vertical_stand',
-    'Laptop',
-    [-18, desktopY, -60],
-    { deskRelative: true },
+  macBookPro14Clamshell: desktopLaptop(
+    'macbook_pro_14_space_grey_vertical_stand_logo_fixed',
+    -60,
+  ),
+  macBookPro14Closed: desktopLaptop(
+    'macbook_pro_14_space_grey_closed_logo_fixed',
+  ),
+  macBookPro14Open: desktopLaptop('macbook_pro_14_space_grey_open_logo_fixed'),
+  thinkPadT14Gen6Open: desktopLaptop('lenovo_thinkpad_t14_gen6_open'),
+  thinkPadT14Gen6Closed: desktopLaptop('lenovo_thinkpad_t14_gen6_closed'),
+  thinkPadT14Gen6Vertical: desktopLaptop(
+    'lenovo_thinkpad_t14_gen6_vertical_stand',
+    -60,
   ),
   optimumSoftGreyDeskMat: deskSpacingModel(
     'optimum_inspired_soft_grey_deskmat',
@@ -1395,6 +1574,15 @@ export const textures = {
 };
 
 export const deskOffsets = {
+  linoleumTabletop160x80Mushroom:
+    gertonBottomY + 0.027 * metersToInches - desktopY,
+  linoleumTabletop160x80Olive:
+    gertonBottomY + 0.027 * metersToInches - desktopY,
+  linoleumTabletop180x80Mushroom:
+    gertonBottomY + 0.027 * metersToInches - desktopY,
+  linoleumTabletop180x80PebbleGrey:
+    gertonBottomY + 0.027 * metersToInches - desktopY,
+
   ikeaGertonBeech: gertonBottomY + 0.029 * metersToInches - desktopY,
   modernDesk: 0,
   drawerDesk: 10,

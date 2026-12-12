@@ -70,26 +70,212 @@ function deskSpacingOptionsCard(
   description,
   choices,
   label = 'Configuration',
+  desk = false,
 ) {
-  const card = deskSpacingCard(choices[0][0], category, name, description);
+  const card = deskSpacingCard(
+    choices[0][0],
+    category,
+    name,
+    description,
+    desk,
+  );
+  const options = choices.map(
+    ([value, label, image = `Model thumbnails/${value}.jpg`]) => ({
+      value,
+      label,
+      image,
+    }),
+  );
   return {
     ...card,
+    thumbnail: options[0].image,
     select: {
       id: `${card.id}Form`,
       label,
       productChoice: true,
-      options: choices.map(
-        ([value, label, image = `Model thumbnails/${value}.jpg`]) => ({
-          value,
-          label,
-          image,
-        }),
-      ),
+      options,
     },
   };
 }
 
 export const cards = [
+  deskSpacingOptionsCard(
+    'monitors',
+    'Alienware AW3926QW',
+    undefined,
+    [
+      [
+        'alienwareAw3926qwFactoryStandScreenOff',
+        'Factory stand · Screen off',
+        'Model thumbnails/alienware_aw3926qw_factory_stand_screen_off.jpg',
+      ],
+      [
+        'alienwareAw3926qwFactoryStandScreenOn',
+        'Factory stand · Screen on',
+        'Model thumbnails/alienware_aw3926qw_factory_stand_screen_on.jpg',
+      ],
+      [
+        'alienwareAw3926qwHxLeftScreenOff',
+        'Ergotron HX left mount · Screen off',
+        'Model thumbnails/alienware_aw3926qw_hx_left_screen_off.jpg',
+      ],
+      [
+        'alienwareAw3926qwHxLeftScreenOn',
+        'Ergotron HX left mount · Screen on',
+        'Model thumbnails/alienware_aw3926qw_hx_left_screen_on.jpg',
+      ],
+    ],
+    'Configuration',
+  ),
+  deskSpacingOptionsCard(
+    'monitors',
+    'LG UltraGear 39GX950B',
+    undefined,
+    [
+      [
+        'lg39gx950bFactoryStandScreenOff',
+        'Factory stand · Screen off',
+        'Model thumbnails/lg_39gx950b_factory_stand_screen_off.jpg',
+      ],
+      [
+        'lg39gx950bFactoryStandScreenOn',
+        'Factory stand · Screen on',
+        'Model thumbnails/lg_39gx950b_factory_stand_screen_on.jpg',
+      ],
+      [
+        'lg39gx950bHxLeftScreenOff',
+        'Ergotron HX left mount · Screen off',
+        'Model thumbnails/lg_39gx950b_hx_left_screen_off.jpg',
+      ],
+      [
+        'lg39gx950bHxLeftScreenOn',
+        'Ergotron HX left mount · Screen on',
+        'Model thumbnails/lg_39gx950b_hx_left_screen_on.jpg',
+      ],
+    ],
+    'Configuration',
+  ),
+  deskSpacingOptionsCard(
+    'monitors',
+    'Samsung Odyssey Neo G9 57″',
+    undefined,
+    [
+      [
+        'samsungOdysseyNeoG957FactoryStandScreenOff',
+        'Factory stand · Screen off',
+        'Model thumbnails/samsung_odyssey_neo_g9_57_factory_stand_screen_off.jpg',
+      ],
+      [
+        'samsungOdysseyNeoG957FactoryStandScreenOn',
+        'Factory stand · Screen on',
+        'Model thumbnails/samsung_odyssey_neo_g9_57_factory_stand_screen_on.jpg',
+      ],
+      [
+        'samsungOdysseyNeoG957HxLeftScreenOff',
+        'Ergotron HX left mount · Screen off',
+        'Model thumbnails/samsung_odyssey_neo_g9_57_hx_left_screen_off.jpg',
+      ],
+      [
+        'samsungOdysseyNeoG957HxLeftScreenOn',
+        'Ergotron HX left mount · Screen on',
+        'Model thumbnails/samsung_odyssey_neo_g9_57_hx_left_screen_on.jpg',
+      ],
+    ],
+    'Configuration',
+  ),
+  deskSpacingOptionsCard(
+    'monitors',
+    'Lenovo Legion 27QD10',
+    undefined,
+    [
+      [
+        'lenovoLegion27qd10LandscapeScreenOff',
+        'Landscape · Screen off',
+        'Model thumbnails/lenovo_legion_27qd10_landscape_screen_off.jpg',
+      ],
+      [
+        'lenovoLegion27qd10LandscapeScreenOn',
+        'Landscape · Screen on',
+        'Model thumbnails/lenovo_legion_27qd10_landscape_screen_on.jpg',
+      ],
+      [
+        'lenovoLegion27qd10PortraitScreenOff',
+        'Portrait · Screen off',
+        'Model thumbnails/lenovo_legion_27qd10_portrait_screen_off.jpg',
+      ],
+      [
+        'lenovoLegion27qd10PortraitScreenOn',
+        'Portrait · Screen on',
+        'Model thumbnails/lenovo_legion_27qd10_portrait_screen_on.jpg',
+      ],
+    ],
+    'Configuration',
+  ),
+  deskSpacingOptionsCard(
+    'desks',
+    'Linoleum Tabletop',
+    'Tabletop only',
+    [
+      [
+        'linoleumTabletop160x80Mushroom',
+        '160 × 80 cm · Mushroom',
+        'Model thumbnails/linoleum_tabletop_160x80_mushroom.jpg',
+      ],
+      [
+        'linoleumTabletop160x80Olive',
+        '160 × 80 cm · Olive',
+        'Model thumbnails/linoleum_tabletop_160x80_olive.jpg',
+      ],
+      [
+        'linoleumTabletop180x80Mushroom',
+        '180 × 80 cm · Mushroom',
+        'Model thumbnails/linoleum_tabletop_180x80_mushroom.jpg',
+      ],
+      [
+        'linoleumTabletop180x80PebbleGrey',
+        '180 × 80 cm · Pebble grey',
+        'Model thumbnails/linoleum_tabletop_180x80_pebble_grey.jpg',
+      ],
+    ],
+    'Size and finish',
+    true,
+  ),
+  {
+    ...deskSpacingCard(
+      'dellU3225qeDualErgotronHxScreenOn',
+      'multi-monitor',
+      'Dual Dell UltraSharp U3225QE',
+      'Ergotron HX · Screens on',
+    ),
+    thumbnail: 'Model thumbnails/dell_u3225qe_dual_ergotron_hx_screen_on.jpg',
+  },
+  {
+    ...deskSpacingCard(
+      'finalmouseUltralightxGuardianLion',
+      'mice',
+      'Finalmouse UltralightX Guardian Lion',
+      undefined,
+    ),
+    thumbnail: 'Model thumbnails/finalmouse_ultralightx_guardian_lion.jpg',
+  },
+  {
+    ...deskSpacingCard(
+      'logitechGProXSuperlight2Black',
+      'mice',
+      'Logitech G Pro X Superlight 2',
+      'Black',
+    ),
+    thumbnail: 'Model thumbnails/logitech_g_pro_x_superlight_2_black.jpg',
+  },
+  {
+    ...deskSpacingCard(
+      'logitechMxMaster4Graphite',
+      'mice',
+      'Logitech MX Master 4',
+      'Graphite',
+    ),
+    thumbnail: 'Model thumbnails/logitech_mx_master_4_graphite.jpg',
+  },
   deskSpacingOptionsCard(
     'monitors',
     'Apple Studio Display',
@@ -250,6 +436,16 @@ export const cards = [
       ],
       ['dualASUSPG32UCWMOff', 'Dual ASUS · Screens off'],
       ['dualASUSPG32UCWMMacOS', 'Dual ASUS · macOS workspace'],
+      [
+        'asusPg32ucwmXg32ucwmgErgotronHxScreenOff',
+        'PG32UCWM + XG32UCWMG · Screens off',
+        'Model thumbnails/asus_pg32ucwm_xg32ucwmg_ergotron_hx_screen_off.jpg',
+      ],
+      [
+        'asusPg32ucwmXg32ucwmgErgotronHxScreenOn',
+        'PG32UCWM + XG32UCWMG · Screens on',
+        'Model thumbnails/asus_pg32ucwm_xg32ucwmg_ergotron_hx_screen_on.jpg',
+      ],
     ],
   ),
   deskSpacingOptionsCard(
@@ -272,12 +468,16 @@ export const cards = [
       ['hftekTripleMP230CN', 'MP230C-N dual clamp · 20° inward'],
     ],
   ),
-  deskSpacingCard(
-    'macBookPro14Clamshell',
-    'laptops',
-    'MacBook Pro 14″ in Vertical Stand',
-    'Closed laptop · 12.31" W × 3.70" D',
-  ),
+  deskSpacingOptionsCard('laptops', 'MacBook Pro 14″', 'Space Grey', [
+    ['macBookPro14Clamshell', 'Vertical stand'],
+    ['macBookPro14Open', 'Open'],
+    ['macBookPro14Closed', 'Closed'],
+  ]),
+  deskSpacingOptionsCard('laptops', 'Lenovo ThinkPad T14 Gen 6', undefined, [
+    ['thinkPadT14Gen6Open', 'Open'],
+    ['thinkPadT14Gen6Closed', 'Closed'],
+    ['thinkPadT14Gen6Vertical', 'Vertical stand'],
+  ]),
   deskSpacingOptionsCard(
     'mousepads',
     'Grey Cloth Desk Mats',
@@ -360,11 +560,19 @@ export const cards = [
     'GEON GLARE65 · Raw Silver',
     '65% keyboard · 12.44" W',
   ),
-  deskSpacingCard(
-    'thorZoneNanoqRMoonstone',
+  deskSpacingOptionsCard(
     'towers',
-    'THOR ZONE NANOQ R · Moonstone',
-    '6.46" W × 16.02" D × 9.65" H',
+    'THOR ZONE NANOQ R',
+    undefined,
+    [
+      ['thorZoneNanoqRMoonstone', 'Moonstone · Horizontal'],
+      [
+        'thorZoneNanoqRVerticalGraphite',
+        'Graphite · Vertical',
+        'Model thumbnails/thor_zone_nanoq_r_vertical_graphite.jpg',
+      ],
+    ],
+    'Configuration',
   ),
   {
     id: 'customDesk',

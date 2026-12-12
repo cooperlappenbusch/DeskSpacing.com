@@ -509,7 +509,7 @@ test('every configurable card fits a short phone sheet and image failures retain
   const ids = await page
     .locator('[data-options]')
     .evaluateAll((nodes) => nodes.map((node) => node.dataset.options));
-  expect(ids).toHaveLength(30);
+  expect(ids).toHaveLength(38);
   const customDesk = page.locator('[data-card="customDesk"]');
   await customDesk.scrollIntoViewIfNeeded();
   await expect(customDesk.locator('.thumbnail-fallback')).toBeVisible();

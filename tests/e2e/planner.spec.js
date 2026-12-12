@@ -736,7 +736,7 @@ test('model pack desk parts assemble and a dual-monitor setup survives sharing',
     .toContain('ikeaGertonBeech');
 
   await category.selectOption({ label: 'Multi-Monitor Setups' });
-  await expect(page.locator('[data-card]:visible')).toHaveCount(5);
+  await expect(page.locator('[data-card]:visible')).toHaveCount(6);
   await expect(
     page.getByRole('heading', { name: '32″ OLED Panel' }),
   ).toBeHidden();
@@ -876,10 +876,10 @@ test('catalog options preview and load different monitor configurations and pres
     ],
     { control: 'Size and finish' },
   );
-  for (const [name, product] of [
-    ['MacBook Pro 14″ in Vertical Stand', 'macBookPro14Clamshell'],
-    ['CalDigit TS5 Plus', 'caldigitTS5Plus'],
-  ]) {
+  await checkCatalogOptions(page, 'MacBook Pro 14″', [
+    ['macBookPro14Clamshell', 'Vertical stand'],
+  ]);
+  for (const [name, product] of [['CalDigit TS5 Plus', 'caldigitTS5Plus']]) {
     await search.fill(name);
     const card = page.locator('[data-card]:visible');
     await checkCatalogPreview(card, product);

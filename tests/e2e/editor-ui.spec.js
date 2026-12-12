@@ -36,14 +36,14 @@ test('all categories filter locally; variation search retains choices and scene'
   await start(page);
   const before = await page.evaluate(() => window.planner.sharing.createLink());
   const categoryCounts = {
-    desks: 10,
-    monitors: 15,
-    'multi-monitor': 5,
+    desks: 11,
+    monitors: 19,
+    'multi-monitor': 6,
     keyboards: 6,
-    mice: 2,
+    mice: 5,
     mousepads: 8,
     audio: 6,
-    laptops: 4,
+    laptops: 5,
     towers: 4,
     shapes: 2,
     chairs: 3,

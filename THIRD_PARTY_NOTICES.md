@@ -204,7 +204,6 @@ Dimension reference: https://support.apple.com/en-au/122211.
 | `monitors/setups/hftek_mp230c_n_triple_32_2x27_20deg.glb`                                | `hftekTripleMP230CN.jpg`                    |
 | `monitors/setups/hftek_triple_monitor_stand_v2_refined.glb`                              | `hftekTriple10Deg.jpg`                      |
 | `monitors/setups/hftek_triple_monitor_stand_v3_20deg.glb`                                | `hftekTriple20Deg.jpg`                      |
-| `laptops/macbook_pro_14_clamshell_vertical_stand.glb`                                    | `macBookPro14Clamshell.jpg`                 |
 | `mousepads/optimum_inspired_soft_grey_deskmat.glb`                                       | `optimumSoftGreyDeskMat.jpg`                |
 
 ## LG UltraFine and Ergotron model additions
@@ -273,3 +272,37 @@ Dimension reference: https://support.apple.com/en-au/122211.
 | `mousepads/wallhack_sp005_white.glb`             | `wallhackSP005White.jpg`                    |
 | `mousepads/wallhack_sy001_black.glb`             | `wallhackSY001Black.jpg`                    |
 | `mousepads/wallhack_sy001_stone_grey_custom.glb` | `wallhackSY001StoneGrey.jpg`                |
+
+## MacBook Pro and ThinkPad laptop variants
+
+- Source: six GLBs from the user-supplied `new_models` batch. The metadata
+  identifies trimesh as the exporter. Creator/rightsholder, upstream URLs,
+  redistribution terms and required credits are unverified.
+- The revised Space Grey vertical-stand GLB supersedes the December 1
+  `macbook_pro_14_clamshell_vertical_stand.glb`. The catalog retains the original
+  product ID so saved setups reopen with the revised model.
+- The supplied GLBs retain their bytes and filenames, and the matching catalog
+  JPEGs are Chromium renders.
+
+| GLB in `public/models/laptops/`                           | Render in `public/images/Model thumbnails/` |
+| --------------------------------------------------------- | ------------------------------------------- |
+| `macbook_pro_14_space_grey_closed_logo_fixed.glb`         | `macBookPro14Closed.jpg`                    |
+| `macbook_pro_14_space_grey_open_logo_fixed.glb`           | `macBookPro14Open.jpg`                      |
+| `macbook_pro_14_space_grey_vertical_stand_logo_fixed.glb` | `macBookPro14Clamshell.jpg`                 |
+| `lenovo_thinkpad_t14_gen6_closed.glb`                     | `thinkPadT14Gen6Closed.jpg`                 |
+| `lenovo_thinkpad_t14_gen6_open.glb`                       | `thinkPadT14Gen6Open.jpg`                   |
+| `lenovo_thinkpad_t14_gen6_vertical_stand.glb`             | `thinkPadT14Gen6Vertical.jpg`               |
+
+## December 12 catalog model batch
+
+- Source: user-supplied GLBs in `new_models`, received 2026-12-12. Original
+  authorship, upstream URLs, redistribution rights and required credits are
+  unverified. The GLBs retain their supplied filenames.
+- Catalog JPEGs are Chromium renders. They use the GLB filename stem under
+  `public/images/Model thumbnails/`. All GLBs are indexed by filename and
+  category in [the model mounts](scripts/model-mounts.js).
+- The four active Alienware AW3926QW and LG 39GX950B variants use their
+  embedded wallpaper as emissive screen artwork at runtime.
+- Both LG 39GX950B left-arm variants place the VESA plate and fasteners behind
+  the screen and shorten the pivot link to fit. Their mesh and texture data
+  remain intact.
