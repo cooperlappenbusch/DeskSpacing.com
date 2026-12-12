@@ -306,3 +306,20 @@ Dimension reference: https://support.apple.com/en-au/122211.
 - Both LG 39GX950B left-arm variants place the VESA plate and fasteners behind
   the screen and shorten the pivot link to fit. Their mesh and texture data
   remain intact.
+
+## THOR ZONE NANOQ R grille adjustments
+
+- The catalog's Moonstone Horizontal and Graphite Vertical models have aligned
+  grille bars with revised end curves. The Graphite center bar retains its
+  engraved texture. Both thumbnails were rendered from the revised GLBs.
+- Original authorship and redistribution rights remain unverified.
+
+## ASUS LX monitor, iPad Pro and GEON GLARE TKL batch
+
+- Source: 17 user-supplied GLBs received in `new_models` on 2026-12-12.
+  Original authorship, upstream URLs, redistribution rights and required credits
+  are unverified, including for embedded screen artwork and key legends.
+- The catalog uses the supplied GLBs and Chromium-rendered JPEG previews. Each
+  preview uses its GLB filename stem under `public/images/Model thumbnails/`.
+- The PG32UCWM straight-pose screen-off and code models replace the two older
+  LX Pro assets under their existing product IDs for saved setups.

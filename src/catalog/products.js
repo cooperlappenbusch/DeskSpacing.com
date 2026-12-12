@@ -43,6 +43,11 @@ function deskSpacingRaisedClamp(filename, contactY, rearEdgeInset) {
   return product;
 }
 
+// The LX imports place the origin below the clamp and in front of its rear jaw.
+function deskSpacingLxMonitor(filename) {
+  return deskSpacingRaisedClamp(filename, 0.06, 0.296);
+}
+
 function desktopMousepad(filename) {
   return deskSpacingModel(filename, 'Mousepad', [0, desktopY, -51.5], {
     deskRelative: true,
@@ -273,14 +278,18 @@ export const products = {
     desktopY + 5,
     -57,
   ),
-  asusPG32UCWMLXPro: deskSpacingClamp(
-    'asus_pg32ucwm_high_detail_ergotron_lx_pro',
-    0,
-  ),
-  asusPG32UCWMLXProCode: deskSpacingClamp(
-    'asus_pg32ucwm_high_detail_ergotron_lx_pro_code',
-    0,
-  ),
+  asusPG32UCWMLXPro: deskSpacingLxMonitor('pg32ucwm_lx_v4_off'),
+  asusPg32ucwmLxStraightOn: deskSpacingLxMonitor('pg32ucwm_lx_v4_on'),
+  asusPG32UCWMLXProCode: deskSpacingLxMonitor('pg32ucwm_lx_v4_code'),
+  asusPg32ucwmLxGamingOff: deskSpacingLxMonitor('pg32ucwm_lx_gaming_off'),
+  asusPg32ucwmLxGamingOn: deskSpacingLxMonitor('pg32ucwm_lx_gaming_on'),
+  asusPg32ucwmLxGamingCode: deskSpacingLxMonitor('pg32ucwm_lx_gaming_code'),
+  asusPg27ucwmLxStraightOff: deskSpacingLxMonitor('pg27ucwm_lx_straight_off'),
+  asusPg27ucwmLxStraightOn: deskSpacingLxMonitor('pg27ucwm_lx_straight_on'),
+  asusPg27ucwmLxStraightCode: deskSpacingLxMonitor('pg27ucwm_lx_straight_code'),
+  asusPg27ucwmLxGamingOff: deskSpacingLxMonitor('pg27ucwm_lx_gaming_off'),
+  asusPg27ucwmLxGamingOn: deskSpacingLxMonitor('pg27ucwm_lx_gaming_on'),
+  asusPg27ucwmLxGamingCode: deskSpacingLxMonitor('pg27ucwm_lx_gaming_code'),
   lg27GM950BBPanel: deskSpacingMonitor(
     'lg_27gm950b_b_5k_high_detail_panel_only',
     0,
@@ -374,6 +383,8 @@ export const products = {
     0,
     0.035 * metersToInches,
   ),
+  ipadPro11MagicKeyboardOff: desktopLaptop('ipad_pro_11_magic_keyboard_v3_off'),
+  ipadPro11MagicKeyboardOn: desktopLaptop('ipad_pro_11_magic_keyboard_v3_on'),
   macBookPro14Clamshell: desktopLaptop(
     'macbook_pro_14_space_grey_vertical_stand_logo_fixed',
     -60,
@@ -415,6 +426,24 @@ export const products = {
     'caldigit_ts5_plus_space_black_horizontal',
     'Misc',
     [18, desktopY, -61],
+    { deskRelative: true },
+  ),
+  geonGlareTklCafeSilverBrass: deskSpacingModel(
+    'glare_tkl_gmk_cafe_silver_brass',
+    'Keyboard',
+    [0, desktopY, -47],
+    { deskRelative: true },
+  ),
+  geonGlareTklCafeBlackBrass: deskSpacingModel(
+    'glare_tkl_gmk_cafe_black_brass',
+    'Keyboard',
+    [0, desktopY, -47],
+    { deskRelative: true },
+  ),
+  geonGlareTklCafeBlackSilverBrass: deskSpacingModel(
+    'glare_tkl_gmk_cafe_black_silver_brass',
+    'Keyboard',
+    [0, desktopY, -47],
     { deskRelative: true },
   ),
   geonGlare65RawSilver: deskSpacingModel(

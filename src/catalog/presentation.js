@@ -366,29 +366,83 @@ export const cards = [
     '32″ OLED Panel',
     'Panel only · 28.27" W',
   ),
-  deskSpacingCard(
-    'asusPG32UCWMPanel',
+  deskSpacingOptionsCard(
     'monitors',
-    'ASUS ROG Swift PG32UCWM Panel',
-    'Black screen · 28.15" W',
+    'ASUS ROG Swift PG32UCWM',
+    undefined,
+    [
+      ['asusPG32UCWMPanel', 'Panel only · Screen off'],
+      ['asusPG32UCWMPanelCode', 'Panel only · Code workspace'],
+      [
+        'asusPG32UCWMLXPro',
+        'LX straight · Screen off',
+        'Model thumbnails/pg32ucwm_lx_v4_off.jpg',
+      ],
+      [
+        'asusPg32ucwmLxStraightOn',
+        'LX straight · Screen on',
+        'Model thumbnails/pg32ucwm_lx_v4_on.jpg',
+      ],
+      [
+        'asusPG32UCWMLXProCode',
+        'LX straight · Code workspace',
+        'Model thumbnails/pg32ucwm_lx_v4_code.jpg',
+      ],
+      [
+        'asusPg32ucwmLxGamingOff',
+        'LX gaming · Screen off',
+        'Model thumbnails/pg32ucwm_lx_gaming_off.jpg',
+      ],
+      [
+        'asusPg32ucwmLxGamingOn',
+        'LX gaming · Screen on',
+        'Model thumbnails/pg32ucwm_lx_gaming_on.jpg',
+      ],
+      [
+        'asusPg32ucwmLxGamingCode',
+        'LX gaming · Code workspace',
+        'Model thumbnails/pg32ucwm_lx_gaming_code.jpg',
+      ],
+    ],
+    'Configuration',
   ),
-  deskSpacingCard(
-    'asusPG32UCWMPanelCode',
+  deskSpacingOptionsCard(
     'monitors',
-    'ASUS ROG Swift PG32UCWM Panel · Code',
-    'Code on screen · 28.15" W',
-  ),
-  deskSpacingCard(
-    'asusPG32UCWMLXPro',
-    'monitors',
-    'ASUS PG32UCWM on Ergotron LX Pro',
-    'Black screen · 28.15" W',
-  ),
-  deskSpacingCard(
-    'asusPG32UCWMLXProCode',
-    'monitors',
-    'ASUS PG32UCWM on Ergotron LX Pro · Code',
-    'Code on screen · 28.15" W',
+    'ASUS ROG Swift PG27UCWM on Ergotron LX',
+    undefined,
+    [
+      [
+        'asusPg27ucwmLxStraightOff',
+        'LX straight · Screen off',
+        'Model thumbnails/pg27ucwm_lx_straight_off.jpg',
+      ],
+      [
+        'asusPg27ucwmLxStraightOn',
+        'LX straight · Screen on',
+        'Model thumbnails/pg27ucwm_lx_straight_on.jpg',
+      ],
+      [
+        'asusPg27ucwmLxStraightCode',
+        'LX straight · Code workspace',
+        'Model thumbnails/pg27ucwm_lx_straight_code.jpg',
+      ],
+      [
+        'asusPg27ucwmLxGamingOff',
+        'LX gaming · Screen off',
+        'Model thumbnails/pg27ucwm_lx_gaming_off.jpg',
+      ],
+      [
+        'asusPg27ucwmLxGamingOn',
+        'LX gaming · Screen on',
+        'Model thumbnails/pg27ucwm_lx_gaming_on.jpg',
+      ],
+      [
+        'asusPg27ucwmLxGamingCode',
+        'LX gaming · Code workspace',
+        'Model thumbnails/pg27ucwm_lx_gaming_code.jpg',
+      ],
+    ],
+    'Configuration',
   ),
   deskSpacingCard(
     'lg27GM950BBPanel',
@@ -467,6 +521,24 @@ export const cards = [
       ['hftekTriple20Deg', 'Single clamp · 20° inward'],
       ['hftekTripleMP230CN', 'MP230C-N dual clamp · 20° inward'],
     ],
+  ),
+  deskSpacingOptionsCard(
+    'laptops',
+    'iPad Pro 11″ with Magic Keyboard',
+    undefined,
+    [
+      [
+        'ipadPro11MagicKeyboardOff',
+        'Screen off',
+        'Model thumbnails/ipad_pro_11_magic_keyboard_v3_off.jpg',
+      ],
+      [
+        'ipadPro11MagicKeyboardOn',
+        'Screen on',
+        'Model thumbnails/ipad_pro_11_magic_keyboard_v3_on.jpg',
+      ],
+    ],
+    'Screen',
   ),
   deskSpacingOptionsCard('laptops', 'MacBook Pro 14″', 'Space Grey', [
     ['macBookPro14Clamshell', 'Vertical stand'],
@@ -551,6 +623,29 @@ export const cards = [
       ['baloloSetupCockpitAllBlack', 'All Black'],
       ['baloloSetupCockpitOak', 'Oak'],
       ['baloloSetupCockpitWalnut', 'Walnut'],
+    ],
+    'Finish',
+  ),
+  deskSpacingOptionsCard(
+    'keyboards',
+    'GEON GLARE TKL · GMK Café',
+    undefined,
+    [
+      [
+        'geonGlareTklCafeSilverBrass',
+        'Silver · Brass',
+        'Model thumbnails/glare_tkl_gmk_cafe_silver_brass.jpg',
+      ],
+      [
+        'geonGlareTklCafeBlackBrass',
+        'Black · Brass',
+        'Model thumbnails/glare_tkl_gmk_cafe_black_brass.jpg',
+      ],
+      [
+        'geonGlareTklCafeBlackSilverBrass',
+        'Black · Silver-finished brass',
+        'Model thumbnails/glare_tkl_gmk_cafe_black_silver_brass.jpg',
+      ],
     ],
     'Finish',
   ),
