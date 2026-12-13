@@ -1,4 +1,5 @@
 import { renderTabletopControls } from './tabletopControls.js';
+import { assemblies } from '../catalog/articulations.js';
 import { cards, categories } from '../catalog/presentation.js';
 import { element, thumbnail } from './dom.js';
 import { limits } from '../sharing/legacyCodec.js';
@@ -68,6 +69,19 @@ export function renderCatalog(document) {
         select.append(option);
       }
       controls.append(label, select);
+    }
+    const variants = card.select?.productChoice
+      ? card.select.options.map(({ value }) => value)
+      : [card.product];
+    if (variants.some((id) => Object.hasOwn(assemblies, id))) {
+      const hint = element(
+        document,
+        'p',
+        'product-hint arm-hint',
+        'Adjustable arm · Lock the base to adjust each monitor.',
+      );
+      hint.hidden = !Object.hasOwn(assemblies, variants[0]);
+      controls.append(hint);
     }
     const sizes =
       card.id === 'customDesk'

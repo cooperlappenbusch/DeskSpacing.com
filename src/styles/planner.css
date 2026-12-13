@@ -1136,3 +1136,60 @@
 .planner-app #selectionPreview:has(.tabletop-preview) {
   aspect-ratio: 480 / 208;
 }
+
+.planner-app #assemblyControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.planner-app #assemblyControls :is(select, button) {
+  min-width: 0;
+  padding-inline: 6px;
+  font-size: 13px;
+}
+.planner-app #assemblyControls .segmented-control {
+  margin-bottom: 0;
+}
+.planner-app #mountOptions,
+.planner-app .joint-field {
+  margin-top: 12px;
+}
+.planner-app .joint-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px;
+  align-items: center;
+  column-gap: 10px;
+}
+.planner-app .joint-field label {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+.planner-app .joint-field input {
+  min-width: 0;
+  font: 12px var(--font-mono);
+  padding: 6px;
+}
+.planner-app .joint-field input[type='range'] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--color-accent);
+}
+.planner-app #jointHint {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.planner-app .component-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  padding: 3px 8px;
+  background: var(--color-accent);
+  color: var(--color-on-primary);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  white-space: nowrap;
+}

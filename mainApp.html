@@ -118,6 +118,25 @@
                 <p id="selectionVariation" class="muted"></p>
                 <div id="selectionPreview" class="thumbnail-well"></div>
                 <p id="selectionInstance" class="instance-label"></p>
+                <section id="assemblyControls" class="inspector-section" aria-label="Monitor arm" hidden>
+                    <h3 class="eyebrow" id="assemblyMode"></h3>
+                    <button id="toggleBase" type="button"></button>
+                    <div id="adjustments" hidden>
+                        <label for="assemblyComponent">Adjust component</label>
+                        <select id="assemblyComponent"></select>
+                        <div id="mountOptions" hidden>
+                            <label for="mountPanel">Panel · VESA 100</label>
+                            <select id="mountPanel"></select>
+                        </div>
+                        <div id="jointFields"></div>
+                        <p class="muted" id="jointHint">Offsets from the original pose. Travel is approximate. Check clearance as you move.</p>
+                        <div class="segmented-control">
+                            <button id="resetComponent" type="button">Reset selected</button>
+                            <button id="resetAssembly" type="button">Reset all</button>
+                        </div>
+                    </div>
+                    <button id="duplicateAssembly" type="button">Duplicate assembly</button>
+                </section>
                 <section id="selectionNumericalTransforms" class="inspector-section numerical-transforms" aria-label="Numerical transformations" hidden></section>
                 <section id="selectionPreciseSpacing" class="inspector-section precise-spacing" aria-label="Precise Spacing" hidden></section>
                 <section id="selectionTransforms" class="inspector-section" aria-label="Object controls">

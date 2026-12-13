@@ -1,3 +1,5 @@
+import { baseLocked, samePose } from '../models/articulation.js';
+import { createArticulationActions } from './articulationActions.js';
 import { createRecord, defaults, isDesk } from '../catalog/configuration.js';
 import { deskOffsets, products } from '../catalog/products.js';
 import { limits, validateRecords } from '../sharing/legacyCodec.js';
@@ -47,9 +49,9 @@ export function createActions({
   }
   // A load can finish during a gesture. Commit its final live transform first;
   // membership notifications then end the native gizmo and clear snap guides.
-  function edit(label, mutation) {
+  function edit(label, mutation, group) {
     transforms.commit();
-    return history.transaction(label, mutation);
+    return history.transaction(label, mutation, group);
   }
   function remove(object) {
     if (!state.has(object)) return false;
@@ -123,6 +125,7 @@ export function createActions({
           for (const existing of state.objects) {
             if (
               existing !== object &&
+              !baseLocked(existing) &&
               !existing.userData.type.includes('Furniture')
             )
               existing.position.y += difference;
@@ -232,6 +235,7 @@ export function createActions({
           record.type === previous.type &&
           record.product === previous.product &&
           sameTabletop(record, previous) &&
+          samePose(record.pose, previous.pose) &&
           ['position', 'rotation', 'dimensions'].every((key) =>
             sameArray(record[key] || [], previous[key] || []),
           )
@@ -326,6 +330,15 @@ export function createActions({
     add,
     addImported,
     configureTabletop,
+    articulation: createArticulationActions({
+      state,
+      selection,
+      edit,
+      invalidateScene,
+      factory,
+      requireCapacity,
+      removeObject,
+    }),
     restoreProject,
     remove,
     reset,

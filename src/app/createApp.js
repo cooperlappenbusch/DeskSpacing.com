@@ -1,3 +1,5 @@
+import { bindArticulationPanel } from '../ui/articulationPanel.js';
+import { bindReloadSetup } from '../sharing/reloadSetup.js';
 import { createTabletopPreview } from '../scene/tabletopPreview.js';
 import { bindTabletopControls } from '../ui/tabletopControls.js';
 import { bindImportDialog } from '../ui/importDialog.js';
@@ -185,6 +187,17 @@ export function createApp({ THREE, host, document }) {
         shell,
       }),
     );
+    cleanup.push(
+      bindArticulationPanel({
+        document,
+        selection,
+        actions,
+        state,
+        measurements,
+        view,
+        feedback,
+      }),
+    );
     const preview = createTabletopPreview(view.renderer);
     cleanup.push(() => preview.dispose());
     tabletopControls = bindTabletopControls({
@@ -247,8 +260,15 @@ export function createApp({ THREE, host, document }) {
         shell,
       }),
     );
-    const ready = sharing
-      .loadFromUrl()
+    const reload = bindReloadSetup({
+      host,
+      state,
+      sharing,
+      onError: feedback.error,
+    });
+    cleanup.push(() => reload.dispose());
+    const ready = reload
+      .load()
       .then(() => undefined)
       .catch(async (error) => {
         if (disposed) return;
@@ -274,6 +294,7 @@ export function createApp({ THREE, host, document }) {
         updateEmptyWorkspace();
         feedback.loading(false);
         actions.history.setEnabled(true);
+        reload.markReady();
         canvas.setAttribute('aria-busy', 'false');
         host.performance.mark('planner:assets-ready');
       });

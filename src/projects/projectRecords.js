@@ -27,6 +27,7 @@ export function validateProjectRecords(records) {
     );
     requireRecord(
       record.product === undefined &&
+        record.pose === undefined &&
         record.dimensions === undefined &&
         record.texture === undefined,
     );

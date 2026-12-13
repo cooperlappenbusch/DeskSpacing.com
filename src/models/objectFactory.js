@@ -1,3 +1,5 @@
+import { clearPanels, loadPanel, setPanel } from './mountedPanel.js';
+import { buildArticulation } from './articulation.js';
 import { createTabletopMaterials } from './tabletopMaterials.js';
 import { manageTabletop } from './tabletopMesh.js';
 import { textures } from '../catalog/products.js';
@@ -32,8 +34,30 @@ export function createObjectFactory({
     if (disposed) throw new Error('Object factory has been disposed.');
     if (!record.dimensions) {
       const { object, release } = await models.load(record.product);
-      ownedResources.set(object, release);
-      return object;
+      let rig;
+      try {
+        rig = buildArticulation(object, record.product, record.pose);
+        for (const [slot, product] of Object.entries(
+          record.pose?.mounts ?? {},
+        )) {
+          const panel = await loadPanel(models, product);
+          try {
+            setPanel(rig.mounts.get(slot), panel);
+          } finally {
+            panel.release();
+          }
+        }
+        if (disposed) throw new Error('Object factory has been disposed.');
+        ownedResources.set(object, () => {
+          clearPanels(rig);
+          release();
+        });
+        return object;
+      } catch (error) {
+        clearPanels(rig);
+        release();
+        throw error;
+      }
     }
     if (record.tabletop) {
       const top = createTabletopMesh();
@@ -176,6 +200,7 @@ export function createObjectFactory({
   }
   return {
     create,
+    loadPanel: (product) => loadPanel(models, product),
     createTabletopMesh,
     primitiveDimensions,
     resizePrimitive,

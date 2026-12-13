@@ -24,7 +24,14 @@ support ongoing maintenance.
 1. Open **Create**, choose a desk, and add items from **Objects**.
 2. Orbit the scene to inspect the layout. Select an item to move or rotate it,
    check its dimensions, or set its position and clearance numerically.
-3. Use **Share / Save** to copy a link for a catalog-only setup. Use **Projects**
+3. Search **adjustable arm** in Objects to find
+   [supported configurations](docs/DEVELOPMENT.md#adjustable-monitor-arms).
+   After placing the arm, choose **Lock base & adjust** and click a monitor
+   or select a component. Move the shared arm or crossbar to adjust all
+   attached screens together. On the standalone HX
+   Dual, choose a VESA panel for each mount. **Unlock base** restores movement
+   of the entire assembly and keeps the adjustments.
+4. Use **Share / Save** to copy a link for a catalog-only setup. Use **Projects**
    to save and reopen a setup in the same browser, including imported models.
    **Objects → Import** accepts a local `.glb`, self-contained `.gltf`, or a
    direct model URL with CORS enabled.

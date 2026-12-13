@@ -158,7 +158,7 @@ export function bindPreciseSpacingPanel({
 
   function render() {
     if (disposed) return;
-    const values = transforms.read(selected);
+    const values = selection.pickedComponent ? null : transforms.read(selected);
     panel.hidden = !values;
     if (!values) return;
     const config = settings();

@@ -83,7 +83,10 @@ export function bindNumericalTransformPanel({
     if (status.textContent !== text) status.textContent = text;
     status.classList.toggle('has-error', error);
   }
-  const read = () => transforms.read(selected, { unit: measurements.unit });
+  const read = () =>
+    selection.pickedComponent
+      ? null
+      : transforms.read(selected, { unit: measurements.unit });
   const valueOf = (values, field) => values?.[field.section]?.[field.key];
   const editable = (values, field) =>
     Boolean(values?.capabilities[field.section].includes(field.key));

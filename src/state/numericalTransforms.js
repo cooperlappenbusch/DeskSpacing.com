@@ -1,3 +1,4 @@
+import { baseLocked } from '../models/articulation.js';
 import { Matrix4, Vector3 } from 'three';
 import { createObjectDimensions } from '../measurements/objectDimensions.js';
 import {
@@ -74,6 +75,7 @@ export function createNumericalTransforms({ factory } = {}) {
 
   function capabilities(object) {
     const movable =
+      !baseLocked(object) &&
       !object.userData.type?.includes('NoSelect') &&
       object.rotation.order === 'XYZ';
     let dimensions = [];

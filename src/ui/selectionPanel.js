@@ -1,3 +1,4 @@
+import { baseLocked } from '../models/articulation.js';
 import { formatMeasurementText } from '../measurements/units.js';
 import { describeObject } from './objectPresentation.js';
 import { createTransformCommands } from '../interactions/commands.js';
@@ -72,18 +73,24 @@ export function bindSelectionPanel({
     title.textContent = info.name;
     document.getElementById('selectionVariation').textContent =
       formatMeasurementText(info.variation, measurements.unit);
-    if (info.id !== 'customDesk')
+    const adjusting = baseLocked(object);
+    preview.hidden = adjusting;
+    remove.textContent = adjusting ? 'Remove assembly' : 'Remove object';
+    if (!preview.hidden && info.id !== 'customDesk')
       preview.replaceChildren(thumbnail(document, info.thumbnail, info.name));
     document.getElementById('selectionInstance').textContent =
       object.userData.objectId || object.name;
     const locked = object.userData.type.includes('NoSelect');
-    document.getElementById('selectionTransforms').hidden = locked;
+    document.getElementById('selectionTransforms').hidden = locked || adjusting;
     document.getElementById('selectionLocked').hidden = !locked;
     const description = info.description;
     document.getElementById('selectionDetails').hidden = !description;
     document.getElementById('selectionDescription').textContent =
       formatMeasurementText(description, measurements.unit);
-    remove.setAttribute('aria-label', `Remove ${info.name}`);
+    remove.setAttribute(
+      'aria-label',
+      adjusting ? `Remove assembly ${info.name}` : `Remove ${info.name}`,
+    );
     document.getElementById('selectionStatus').textContent =
       `Selected ${info.name}${info.variation ? `, ${formatMeasurementText(info.variation, measurements.unit)}` : ''}.`;
     updateControls();
@@ -93,6 +100,7 @@ export function bindSelectionPanel({
     if (
       button &&
       selection.pickedObject &&
+      !baseLocked(selection.pickedObject) &&
       !selection.pickedObject.userData.type.includes('NoSelect')
     )
       command(button.dataset.command);

@@ -1,4 +1,5 @@
 import { readTabletopDraft } from './tabletopControls.js';
+import { assemblies } from '../catalog/articulations.js';
 import { formatMeasurementText } from '../measurements/units.js';
 import { families, resolveProduct } from '../catalog/configuration.js';
 
@@ -39,8 +40,13 @@ export function bindCatalogPreviews(document, listen) {
     }
   }
   for (const select of document.querySelectorAll('#catalogGrid select')) {
-    if (!select.querySelector('[data-image]')) continue;
     const item = select.closest('[data-card]');
+    const hint = item.querySelector('.arm-hint');
+    if (hint)
+      listen(select, 'change', () => {
+        hint.hidden = !Object.hasOwn(assemblies, select.value);
+      });
+    if (!select.querySelector('[data-image]')) continue;
     const preview = document.getElementById(`${item.dataset.card}Image`);
     const defaultImage = preview.getAttribute('src');
     listen(select, 'change', () => {
@@ -73,15 +79,20 @@ export function bindCatalogDiscovery({
   }
   function filter() {
     const query = search.value.trim().toLowerCase();
+    const lookingForArm = 'adjustable arm'.startsWith(query) || query === 'arm';
+    const adjustable = (id) => lookingForArm && Object.hasOwn(assemblies, id);
     let count = 0;
     for (const [index, item] of items.entries()) {
       const card = cards[index];
-      const variants = (card.select?.options || []).filter((option) =>
-        `${option.label} ${formatMeasurementText(option.label, measurements.unit)} ${card.id}${option.value}${card.stand ? 'NoStand no stand' : ''}`
-          .toLowerCase()
-          .includes(query),
+      const variants = (card.select?.options || []).filter(
+        (option) =>
+          adjustable(option.value) ||
+          `${option.label} ${formatMeasurementText(option.label, measurements.unit)} ${card.id}${option.value}${card.stand ? 'NoStand no stand' : ''}`
+            .toLowerCase()
+            .includes(query),
       );
       const base =
+        (!card.select?.productChoice && adjustable(card.product)) ||
         `${card.heading ?? card.name} ${card.id} ${card.keywords ?? ''} ${categories.find((c) => c.id === card.category).label}`
           .toLowerCase()
           .includes(query);

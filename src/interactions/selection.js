@@ -1,3 +1,9 @@
+import {
+  articulationOf,
+  baseLocked,
+  hitComponent,
+} from '../models/articulation.js';
+
 export function findObjectRoot(hit, objects) {
   for (let current = hit; current; current = current.parent) {
     if (objects.has(current)) return current;
@@ -19,6 +25,7 @@ export function createSelection({
     listeners.forEach((listener) => listener(selection.pickedObject));
   const selection = {
     pickedObject: null,
+    pickedComponent: null,
     pickEnabled: true,
     subscribe(listener) {
       listeners.add(listener);
@@ -28,15 +35,26 @@ export function createSelection({
     unselectPickedObject() {
       const changed = selection.pickedObject !== null;
       selection.pickedObject = null;
+      selection.pickedComponent = null;
       transformControls.detach();
       if (changed) notify();
     },
-    pick(object) {
+    pick(object, component) {
       if (!selection.pickEnabled || !object) return;
       transformControls.detach();
-      if (!object.userData.type.includes('NoSelect'))
+      const locked = baseLocked(object);
+      if (!locked && !object.userData.type.includes('NoSelect'))
         transformControls.attach(object);
-      const changed = selection.pickedObject !== object;
+      const options = articulationOf(object)?.definition.components;
+      const next = locked
+        ? Object.hasOwn(options, component)
+          ? component
+          : (object === selection.pickedObject && selection.pickedComponent) ||
+            Object.keys(options)[0]
+        : null;
+      const changed =
+        selection.pickedObject !== object || selection.pickedComponent !== next;
+      selection.pickedComponent = next;
       selection.pickedObject = object;
       if (changed) notify();
     },
@@ -66,9 +84,10 @@ export function createSelection({
       let desk = null;
       let picked = false;
       for (const hit of hits) {
+        if (!hit.object.visible) continue;
         const root = findObjectRoot(hit.object, roots);
         if (root && !root.userData.type.includes('NoSelect')) {
-          selection.pick(root);
+          selection.pick(root, hitComponent(root, hit.object));
           picked = true;
           break;
         }

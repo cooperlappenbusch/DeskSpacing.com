@@ -1,3 +1,4 @@
+import { decodePose, encodePose, validatePose } from './poseCodec.js';
 import { validateTabletop } from '../catalog/tabletops.js';
 import { materialById } from '../catalog/materials.js';
 import { products, textures, deskOffsets } from '../catalog/products.js';
@@ -36,6 +37,7 @@ export function validateRecords(records) {
   for (const record of records) {
     if (!record || typeof record !== 'object') invalid('record');
     const { type, product, position, rotation, dimensions, texture } = record;
+    if (record.pose !== undefined) validatePose(product, record.pose);
     if (typeof type !== 'string' || !/^[A-Za-z]+$/.test(type))
       invalid('object type');
     for (const [label, values] of Object.entries({ position, rotation })) {
@@ -130,8 +132,10 @@ export function decodeSetup(input) {
       token = token.slice(1, -1);
     }
     const fields = token.split('|');
-    if (fields.pop() !== '' || fields.length !== (marker ? 6 : 4))
-      invalid('fields');
+    if (fields.pop() !== '') invalid('fields');
+    const pose =
+      !marker && fields.length === 5 ? { pose: decodePose(fields.pop()) } : {};
+    if (fields.length !== (marker ? 6 : 4)) invalid('fields');
     const [type, product, position, rotation, dimensions, texture] = fields;
     if (Boolean(marker) !== type.includes('Primitive'))
       invalid('primitive marker');
@@ -140,6 +144,7 @@ export function decodeSetup(input) {
       product,
       position: vector(position, 'position'),
       rotation: vector(rotation, 'rotation'),
+      ...pose,
       ...(marker
         ? {
             dimensions: vector(dimensions, 'dimensions'),
@@ -161,7 +166,7 @@ export function encodeSetup(records, marker = '^') {
       const fields = `${type}|${product}|${vectorText(position)}${vectorText(rotation)}`;
       return dimensions
         ? `${marker}${fields}${vectorText(dimensions)}${encodeTexture(record)}|${marker}`
-        : fields;
+        : fields + encodePose(record.pose);
     })
     .join(' ')}${records.length ? ' ' : ''}]`;
   if (encoded.length > limits.characters) invalid('length');

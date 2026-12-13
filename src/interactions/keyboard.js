@@ -1,3 +1,4 @@
+import { baseLocked } from '../models/articulation.js';
 import { createTransformCommands } from './commands.js';
 
 export function isEditable(target) {
@@ -60,6 +61,7 @@ export function bindKeyboard({
     if (transformControls.dragging) return;
     if (['backspace', 'delete', 'd'].includes(key)) selection.deletePicked();
     else if (key === 'c') selection.unselectPickedObject();
+    else if (baseLocked(selection.pickedObject)) return;
     else if (key === 'r') command('toggle-mode');
     else if (key === '+' || key === '=') command('larger');
     else if (key === '-' || key === '_') command('smaller');

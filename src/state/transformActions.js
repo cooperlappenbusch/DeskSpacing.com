@@ -1,3 +1,4 @@
+import { baseLocked } from '../models/articulation.js';
 import {
   createNumericalTransforms,
   localPositionFromWorld,
@@ -32,7 +33,7 @@ export function createTransformActions({
     const record = numerical.prepare(object, patch, options);
     const before = captureValues(object, factory);
     const after = {
-      config: before.config,
+      ...before,
       position: record.position,
       rotation: [...record.rotation, object.rotation.order],
       scale: record.scale || before.scale,
@@ -77,14 +78,20 @@ export function createTransformActions({
       return history.isPending && !history.isTransacting;
     },
     begin(object) {
-      if (disposed || history.isPending || !state.has(object)) return false;
+      if (
+        disposed ||
+        history.isPending ||
+        baseLocked(object) ||
+        !state.has(object)
+      )
+        return false;
       if (!history.begin('Transform object')) return false;
       gesture = { object, parent: object.parent };
       return true;
     },
     // The snapping adapter owns begin/commit; restores never enter this path.
     moveWorldPosition(object, position) {
-      if (disposed || !state.has(object)) return false;
+      if (disposed || baseLocked(object) || !state.has(object)) return false;
       const local = localPositionFromWorld(object, position);
       if (object.position.equals(local)) return false;
       object.position.copy(local);

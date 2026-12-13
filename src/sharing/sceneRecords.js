@@ -1,3 +1,4 @@
+import { readPose } from '../models/articulation.js';
 import { importedType } from '../projects/projectRecords.js';
 import { readPrimitiveDimensions } from '../models/primitiveGeometry.js';
 
@@ -16,6 +17,8 @@ export function objectToRecord(object) {
     position: object.position.toArray(),
     rotation: object.rotation.toArray().slice(0, 3),
   };
+  const pose = readPose(object);
+  if (pose) record.pose = pose;
   if (record.type === importedType) {
     delete record.product;
     record.objectId = object.userData.objectId;

@@ -1,3 +1,10 @@
+import { setPanel } from '../models/mountedPanel.js';
+import {
+  readPose,
+  samePose,
+  articulationOf,
+  applyPose,
+} from '../models/articulation.js';
 import { readTabletop } from '../sharing/sceneRecords.js';
 
 export function sameTabletop(left, right) {
@@ -14,16 +21,20 @@ export const sameArray = (left, right) =>
   left.every((value, index) => value === right[index]);
 
 export const sameValues = (left, right) =>
+  samePose(left.pose, right.pose) &&
   sameTabletop(left.config, right.config) &&
   ['position', 'rotation', 'scale', 'dimensions'].every((key) =>
     sameArray(left[key] || [], right[key] || []),
   );
 
 export function captureValues(object, factory) {
+  const rig = articulationOf(object);
   return {
     position: object.position.toArray(),
     rotation: object.rotation.toArray(),
     scale: object.scale.toArray(),
+    pose: readPose(object),
+    panels: rig && Array.from(rig.mounts.values(), (mount) => mount.panel),
     config: readTabletop(object),
     dimensions: factory?.primitiveDimensions?.(object) || null,
   };
@@ -68,9 +79,15 @@ export function createHistory({
     selected: selection?.pickedObject || null,
   });
   const retain = (snapshot) =>
-    snapshot.entries.forEach(({ object }) => state.retain(object));
+    snapshot.entries.forEach(({ object, values }) => {
+      state.retain(object);
+      values.panels?.forEach((panel) => panel?.retain());
+    });
   const release = (snapshot) =>
-    snapshot.entries.forEach(({ object }) => state.release(object));
+    snapshot.entries.forEach(({ object, values }) => {
+      state.release(object);
+      values.panels?.forEach((panel) => panel?.release());
+    });
   function discard(stack) {
     for (const entry of stack.splice(0)) {
       release(entry.before);
@@ -104,7 +121,7 @@ export function createHistory({
     notify();
     return true;
   }
-  function commit() {
+  function commit(group) {
     if (!pending || restoring) return false;
     const entry = pending;
     const after = capture();
@@ -112,7 +129,14 @@ export function createHistory({
     const changed = !equal(entry.before, after);
     if (changed && enabled) {
       retain(after);
-      undo.push({ ...entry, after });
+      // Consecutive live updates from one slider drag share a single undo.
+      const last = undo.at(-1);
+      if (group && last?.group === group && equal(last.after, entry.before)) {
+        release(entry.before);
+        release(last.after);
+        last.after = after;
+        if (equal(last.before, after)) discard(undo.splice(-1));
+      } else undo.push({ ...entry, after, group });
       discard(redo);
       if (undo.length > limit) discard(undo.splice(0, undo.length - limit));
     } else release(entry.before);
@@ -164,13 +188,23 @@ export function createHistory({
               : null;
         if (current && !objects.has(current)) selection.unselectPickedObject();
         resizes.forEach((resize) => resize.commit());
-        snapshot.entries.forEach(({ object, values }) =>
-          applyTransformValues(object, values),
-        );
+        snapshot.entries.forEach(({ object, values }) => {
+          applyTransformValues(object, values);
+          const rig = articulationOf(object);
+          if (rig) {
+            applyPose(rig, values.pose);
+            let i = 0;
+            for (const mount of rig.mounts.values())
+              setPanel(mount, values.panels[i++]);
+          }
+        });
         state.restoreMembership(snapshot.entries);
         if (state.deskOffset !== snapshot.deskOffset)
           state.deskOffset = snapshot.deskOffset;
-        if (selected && selection?.pickedObject !== selected) {
+        if (
+          selected &&
+          (selection?.pickedObject !== selected || articulationOf(selected))
+        ) {
           selection.pickEnabled = true;
           selection.pick(selected);
         }
@@ -189,7 +223,7 @@ export function createHistory({
     notify();
     return true;
   }
-  function transaction(label, edit) {
+  function transaction(label, edit, group) {
     if (disposed || restoring) throw new Error('History is unavailable.');
     if (mutating) return edit();
     if (pending) throw new Error('Finish the active gesture before editing.');
@@ -203,7 +237,7 @@ export function createHistory({
             throw new Error(
               'History transactions must be synchronous. Load assets before committing.',
             );
-          commit();
+          commit(group);
           return result;
         } catch (error) {
           cancel();
