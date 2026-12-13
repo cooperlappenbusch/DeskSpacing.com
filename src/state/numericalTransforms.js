@@ -88,7 +88,12 @@ export function createNumericalTransforms({ factory } = {}) {
         dimensions = ['width', 'height', 'depth'];
       else if (product === 'referenceSphere' && movable)
         dimensions = ['diameter'];
-      else if (product === 'customDesk') dimensions = ['width', 'depth'];
+      else if (product === 'customDesk') {
+        const top = object.children[0].userData.tabletop;
+        if (!top) dimensions = ['width', 'depth'];
+        else if (top.preset === 'custom')
+          dimensions = ['width', 'height', 'depth'];
+      }
     }
     return {
       position: movable && invertibleParent(object) ? [...axes] : [],
@@ -203,8 +208,14 @@ export function createNumericalTransforms({ factory } = {}) {
           const value = patch.dimensions[name];
           const index = name === 'diameter' ? 0 : dimensionIndices[name];
           const multiplier = name === 'diameter' ? 2 : 1;
-          if (value !== fromInches(record.dimensions[index] * multiplier, unit))
-            record.dimensions[index] = toInches(value, unit) / multiplier;
+          if (
+            value !== fromInches(record.dimensions[index] * multiplier, unit)
+          ) {
+            const next = toInches(value, unit) / multiplier;
+            if (record.tabletop && name === 'height')
+              record.position[1] += (record.dimensions[index] - next) / 2;
+            record.dimensions[index] = next;
+          }
         }
       }
     }

@@ -1,3 +1,5 @@
+import { validateTabletop } from '../catalog/tabletops.js';
+import { materialById } from '../catalog/materials.js';
 import { products, textures, deskOffsets } from '../catalog/products.js';
 import { primitives } from '../catalog/configuration.js';
 
@@ -46,6 +48,11 @@ export function validateRecords(records) {
       )
         invalid(label);
     }
+    if (
+      record.tabletop !== undefined &&
+      (product !== 'customDesk' || type !== primitives.customDesk.type)
+    )
+      invalid('tabletop');
     if (type.includes('Primitive')) {
       if (
         !Object.hasOwn(primitives, product) ||
@@ -68,7 +75,9 @@ export function validateRecords(records) {
         (dimensions[1] !== -1 || dimensions[2] !== -1)
       )
         invalid('sphere dimensions');
-      if (texture !== 'null' && !Object.hasOwn(textures, texture))
+      if (record.tabletop !== undefined)
+        validateTabletop(record.tabletop, dimensions, texture);
+      else if (texture !== 'null' && !Object.hasOwn(textures, texture))
         invalid('texture');
     } else if (
       !Object.hasOwn(products, product) ||
@@ -81,6 +90,28 @@ export function validateRecords(records) {
       invalid('desk');
   }
   return records;
+}
+
+// Keep both primitive markers and all six fields. Only configured desks use
+// a versioned texture token. Unmodified classic records keep their exact IDs.
+function decodeTexture(token) {
+  if (!token.startsWith('top1:')) return { texture: token };
+  const fields = token.split(':');
+  const [, texture, preset, edge, radius, grain] = fields;
+  if (fields.length !== 6 || !radius || !/^[a-zA-Z0-9_-]{0,64}$/.test(texture))
+    invalid('tabletop');
+  return {
+    texture: materialById(texture).id,
+    tabletop: { preset, edge, radius: Number(radius), grain },
+  };
+}
+
+function encodeTexture({ texture, tabletop }) {
+  if (!tabletop) return texture;
+  const { preset, edge, radius, grain } = tabletop;
+  return ['top1', materialById(texture).id, preset, edge, radius, grain].join(
+    ':',
+  );
 }
 
 export function decodeSetup(input) {
@@ -110,7 +141,10 @@ export function decodeSetup(input) {
       position: vector(position, 'position'),
       rotation: vector(rotation, 'rotation'),
       ...(marker
-        ? { dimensions: vector(dimensions, 'dimensions'), texture }
+        ? {
+            dimensions: vector(dimensions, 'dimensions'),
+            ...decodeTexture(texture),
+          }
         : {}),
     };
   });
@@ -123,10 +157,10 @@ export function encodeSetup(records, marker = '^') {
   const vectorText = (values) => `${values.join(',')},|`;
   const encoded = `[ ${records
     .map((record) => {
-      const { type, product, position, rotation, dimensions, texture } = record;
+      const { type, product, position, rotation, dimensions } = record;
       const fields = `${type}|${product}|${vectorText(position)}${vectorText(rotation)}`;
       return dimensions
-        ? `${marker}${fields}${vectorText(dimensions)}${texture}|${marker}`
+        ? `${marker}${fields}${vectorText(dimensions)}${encodeTexture(record)}|${marker}`
         : fields;
     })
     .join(' ')}${records.length ? ' ' : ''}]`;

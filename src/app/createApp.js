@@ -1,3 +1,5 @@
+import { createTabletopPreview } from '../scene/tabletopPreview.js';
+import { bindTabletopControls } from '../ui/tabletopControls.js';
 import { bindImportDialog } from '../ui/importDialog.js';
 import { bindProjectsDialog } from '../ui/projectsDialog.js';
 import { createImportRegistry } from '../models/importRegistry.js';
@@ -80,9 +82,14 @@ export function createApp({ THREE, host, document }) {
     const feedback = createFeedback(document);
     cleanup.push(() => feedback.dispose());
     feedback.loading(true);
+    let tabletopControls;
     const factory = createObjectFactory({
       THREE,
       imports: createImportRegistry(),
+      invalidateScene() {
+        view.invalidateScene();
+        tabletopControls?.refresh();
+      },
     });
     cleanup.push(() => factory.disposeAll());
     const state = createObjectStore({
@@ -178,6 +185,17 @@ export function createApp({ THREE, host, document }) {
         shell,
       }),
     );
+    const preview = createTabletopPreview(view.renderer);
+    cleanup.push(() => preview.dispose());
+    tabletopControls = bindTabletopControls({
+      document,
+      selection,
+      actions,
+      measurementUI,
+      factory,
+      preview,
+    });
+    cleanup.push(() => tabletopControls.dispose());
     cleanup.push(
       bindNumericalTransformPanel({
         document,

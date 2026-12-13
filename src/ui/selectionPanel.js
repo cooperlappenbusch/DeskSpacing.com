@@ -69,20 +69,11 @@ export function bindSelectionPanel({
       return;
     }
     const info = describeObject(object);
-    if (info.id === 'customDesk') {
-      const texture = object.children[0]?.material?.name;
-      const material = info.select.options.find(
-        (option) => option.value === texture,
-      );
-      if (material) {
-        info.thumbnail = material.image;
-        info.variation = material.label;
-      }
-    }
     title.textContent = info.name;
     document.getElementById('selectionVariation').textContent =
       formatMeasurementText(info.variation, measurements.unit);
-    preview.replaceChildren(thumbnail(document, info.thumbnail, info.name));
+    if (info.id !== 'customDesk')
+      preview.replaceChildren(thumbnail(document, info.thumbnail, info.name));
     document.getElementById('selectionInstance').textContent =
       object.userData.objectId || object.name;
     const locked = object.userData.type.includes('NoSelect');

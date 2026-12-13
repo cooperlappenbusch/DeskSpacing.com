@@ -356,6 +356,7 @@ test('custom desks, primitive dimensions and materials survive sharing and resto
   const desk = await openProduct(page, 'product', 'customDesk');
   await page.locator('#customDeskL').fill('50');
   await page.locator('#customDeskW').fill('20');
+  await page.locator('#customDeskH').fill('1');
   await page.locator('#customDeskForm').selectOption('italianOak');
   await expect(page.locator('#customDeskImage')).toHaveAttribute(
     'src',

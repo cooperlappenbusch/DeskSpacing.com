@@ -57,7 +57,7 @@ export function isDesk(product) {
 // opt into using the current desk height when placed from the catalog.
 export function createRecord(
   product,
-  { type, dimensions, texture, deskOffset = 0 } = {},
+  { type, dimensions, texture, tabletop, deskOffset = 0 } = {},
 ) {
   const definition = Object.hasOwn(products, product)
     ? products[product]
@@ -69,6 +69,9 @@ export function createRecord(
     ? primitives[product]
     : null;
   let position = [...(definition.position || [0, 0, -57])];
+  // Keep the original one-inch desk's working surface fixed as thickness changes.
+  if (product === 'customDesk' && tabletop)
+    position[1] += (1 - dimensions[1]) / 2;
   if (definition.deskRelative) position[1] += deskOffset;
   if (product === 'referenceBox' || product === 'referenceSphere') {
     if (!dimensions) throw new Error(`Dimensions are required for ${product}`);
@@ -85,6 +88,7 @@ export function createRecord(
       ? {
           dimensions: dimensions || primitive.dimensions,
           texture: texture || primitive.texture,
+          ...(tabletop ? { tabletop } : {}),
         }
       : {}),
   };

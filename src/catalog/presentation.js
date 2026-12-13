@@ -1,5 +1,10 @@
 // Presentation only: keep model paths, transforms and wire types in products.js.
+import { materials } from './materials.js';
+import { presetById, tabletopPresets } from './tabletops.js';
 import { families, resolveProduct } from './configuration.js';
+
+const [initialWidth, initialThickness, initialDepth] =
+  presetById('160x80').dimensions;
 
 export const categories = [
   {
@@ -674,43 +679,32 @@ export const cards = [
     product: 'customDesk',
     category: 'desks',
     name: 'Custom Desk',
+    heading: 'Custom Desk · Tabletops',
+    keywords: ['wood', ...tabletopPresets.flatMap((p) => [p.id, p.name])].join(
+      ' ',
+    ),
     thumbnail: 'Model thumbnails/customDeskLightAlderwood.jpg',
     select: {
       id: 'customDeskForm',
       label: 'Material',
-      options: [
-        {
-          value: 'lightAlderwood',
-          label: 'Light Alderwood',
-          image: 'Model thumbnails/customDeskLightAlderwood.jpg',
-        },
-        {
-          value: 'darkWalnut',
-          label: 'Dark Walnut',
-          image: 'Model thumbnails/customDeskDarkWalnut.jpg',
-        },
-        {
-          value: 'italianOak',
-          label: 'Italian Oak',
-          image: 'Model thumbnails/customDeskItalianOak.jpg',
-        },
-        {
-          value: 'zebranoWood',
-          label: 'Zebrano Wood',
-          image: 'Model thumbnails/customDeskZebranoWood.jpg',
-        },
-      ],
+      options: materials.map(({ id, name }) => ({
+        value: id,
+        label: name,
+        image: {
+          lightAlderwood: 'Model thumbnails/customDeskLightAlderwood.jpg',
+          darkWalnut: 'Model thumbnails/customDeskDarkWalnut.jpg',
+          italianOak: 'Model thumbnails/customDeskItalianOak.jpg',
+          zebranoWood: 'Model thumbnails/customDeskZebranoWood.jpg',
+        }[id],
+      })),
     },
     fields: [
+      { id: 'customDeskL', label: 'Width', value: String(initialWidth) },
+      { id: 'customDeskW', label: 'Depth', value: String(initialDepth) },
       {
-        id: 'customDeskW',
-        label: 'Length',
-        value: '1',
-      },
-      {
-        id: 'customDeskL',
-        label: 'Width',
-        value: '1',
+        id: 'customDeskH',
+        label: 'Thickness',
+        value: String(initialThickness),
       },
     ],
     desk: true,

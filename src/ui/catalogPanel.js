@@ -1,3 +1,4 @@
+import { readTabletopDraft } from './tabletopControls.js';
 import { formatMeasurementText } from '../measurements/units.js';
 import { families, resolveProduct } from '../catalog/configuration.js';
 
@@ -15,12 +16,7 @@ export function readProductChoice(element, document, readInches) {
     id = resolveProduct(family, value(`${family}Form`), noStand);
   }
   if (id === 'customDesk') {
-    options.dimensions = [
-      dimension('customDeskL'),
-      1,
-      dimension('customDeskW'),
-    ];
-    options.texture = value('customDeskForm');
+    Object.assign(options, readTabletopDraft(document, readInches));
   } else if (id === 'referenceBox') {
     // Legacy inputs map L/W/H to Three.js width/height/depth (in inches).
     options.dimensions = ['L', 'W', 'H'].map((axis) =>
@@ -86,7 +82,7 @@ export function bindCatalogDiscovery({
           .includes(query),
       );
       const base =
-        `${card.name} ${card.id} ${categories.find((c) => c.id === card.category).label}`
+        `${card.heading ?? card.name} ${card.id} ${card.keywords ?? ''} ${categories.find((c) => c.id === card.category).label}`
           .toLowerCase()
           .includes(query);
       const visible =

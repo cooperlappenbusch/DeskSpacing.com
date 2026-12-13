@@ -43,6 +43,7 @@ export function bindPlannerUI({
       errorText.hidden = true;
       for (const input of card.querySelectorAll('input[type="number"]')) {
         input.removeAttribute('aria-invalid');
+        if (input.disabled || !input.dataset.measurementInput) continue;
         if (
           !input.validity.valid ||
           !Number.isFinite(measurementUI.readInches(input)) ||

@@ -165,7 +165,11 @@ export function bindNumericalTransformPanel({
         if (!values.dimensions) text = 'Measurements unavailable.';
         else if (allowed.includes('diameter'))
           text += ' Edit diameter to resize.';
-        else if (allowed.length === 2) text += ' Height is read-only.';
+        else if (selected.userData.objectName === 'customDesk') {
+          text = allowed.includes('height')
+            ? 'Height sets thickness. The top stays level.'
+            : 'Choose Custom size to edit thickness.';
+        }
         const hidden = !Number.isFinite(values.dimensions?.diameter);
         if (diameter.hidden !== hidden) diameter.hidden = hidden;
       }
@@ -393,6 +397,10 @@ export function bindNumericalTransformPanel({
         draft = null;
         composing = false;
         selected = object;
+        panel.classList.toggle(
+          'tabletop-dimensions',
+          object?.userData.objectName === 'customDesk',
+        );
         fields.forEach(({ input }) => input.removeAttribute('aria-invalid'));
         message();
       }

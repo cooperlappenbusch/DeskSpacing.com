@@ -60,6 +60,42 @@ credential-free CORS access. Browser-local saves store local model bytes and
 remote model URLs in IndexedDB. Clearing site data or changing origins removes
 access to those saves. Keep the original model files for portable backup.
 
+### Parametric tabletops
+
+In **Desks → Custom Desk · Tabletops**, choose a fixed size or enter a custom
+width, depth and thickness. The custom draft starts at 160 × 80 cm and 30 mm
+thick. The preview uses the same geometry and finishes as the workspace.
+Select the desk to edit it in place. Choose **Custom size** to unlock the three
+dimensions on a preset or an older desk. The Y dimension is thickness. Edits
+keep the working surface at its current height by moving the centre of the slab.
+
+- **Sizes.** Append a width/depth pair in centimetres to `tabletopPresets` in
+  `src/catalog/tabletops.js`. Keep published IDs and dimensions stable. Both
+  paths use `tabletopOptions` and the existing `customDesk` primitive. Geometry
+  parameters and setup dimensions are inches in X, Y, Z order.
+- **Finishes.** Add a stable ID to `src/catalog/materials.js`. The current wood
+  entries use a colour swatch, sRGB tint, roughness, zero metalness and named
+  maps for the top, side and end grain. Use a pattern in
+  `src/models/woodTexture.js` or a mounted `textures/` photo. Specify tile
+  size along and across the grain in inches. An optional `edgeMaterial` ID
+  supplies the side and end finishes. The factory shares maps and materials
+  until their last mesh or preview releases them. Follow the asset and rights
+  checks above for new image files.
+- **Shapes.** The current generator in `src/models/tabletopGeometry.js` joins
+  clockwise outline rings and caps them with a centre fan. Another convex
+  outline can supply the same points and normals. Concave shapes need cap
+  triangulation. Extend validation and version the setup token for new shapes,
+  retaining rectangles for older records. Test actual support triangles,
+  winding and measured bounds.
+
+Local projects store the material ID in `texture` and the remaining choices in
+`tabletop`. The modern planner packs those choices into the primitive texture
+field as `top1:material:preset:edge:radiusInInches:grain` for share links.
+Unknown finishes fall back to natural oak. Original primitive records retain
+their old texture IDs and appearance until explicitly configured. Existing GLB
+products are unchanged. Use the modern planner for links with new finishes or
+profiles. The retained classic pages only understand their original texture IDs.
+
 ## Build and host
 
 ```sh

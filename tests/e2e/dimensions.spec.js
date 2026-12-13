@@ -416,7 +416,7 @@ test('custom desks show tabletop thickness and retain their movement lock on cre
   await page.locator('[data-product="customDesk"]').click();
   await expect(page.locator('#selectionTitle')).toHaveText('Custom Desk');
   await frameSelection(page);
-  await labels(page, [100, 2.54, 50]);
+  await labels(page, [100, 3, 50]);
   const point = await page.evaluate(async () => {
     const { app } = await import(
       new URL('./src/main.js', window.location.href)
@@ -432,7 +432,7 @@ test('custom desks show tabletop thickness and retain their movement lock on cre
     };
   });
   await page.mouse.click(point.x, point.y);
-  await labels(page, [100, 2.54, 50]);
+  await labels(page, [100, 3, 50]);
   expect(
     await page.evaluate(async () =>
       Boolean(

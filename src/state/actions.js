@@ -3,7 +3,7 @@ import { deskOffsets, products } from '../catalog/products.js';
 import { limits, validateRecords } from '../sharing/legacyCodec.js';
 import { createTransformActions } from './transformActions.js';
 import { createSpacingActions } from './spacingActions.js';
-import { createHistory, sameArray } from './history.js';
+import { createHistory, sameArray, sameTabletop } from './history.js';
 import { objectToRecord } from '../sharing/sceneRecords.js';
 import {
   importedType,
@@ -140,6 +140,31 @@ export function createActions({
     }
   }
 
+  function configureTabletop(object, options) {
+    if (
+      !state.has(object) ||
+      object.userData.objectName !== 'customDesk' ||
+      !options.tabletop
+    )
+      throw new Error('Select a custom desk to configure.');
+    const current = objectToRecord(object);
+    const { dimensions, texture, tabletop } = options;
+    const record = { ...current, dimensions, texture, tabletop };
+    record.position[1] += (current.dimensions[1] - dimensions[1]) / 2;
+    validateRecords([record]);
+    if (
+      sameTabletop(current, record) &&
+      sameArray(current.dimensions, dimensions)
+    )
+      return false;
+    return edit('Configure tabletop', () => {
+      factory.preparePrimitiveResize(object, dimensions, record).commit();
+      object.position.y = record.position[1];
+      invalidateScene();
+      return true;
+    });
+  }
+
   function importPosition() {
     const position = { x: 0, y: 0, z: -57 };
     const origin = { x: 0, y: 0, z: 0 };
@@ -206,7 +231,7 @@ export function createActions({
         return (
           record.type === previous.type &&
           record.product === previous.product &&
-          record.texture === previous.texture &&
+          sameTabletop(record, previous) &&
           ['position', 'rotation', 'dimensions'].every((key) =>
             sameArray(record[key] || [], previous[key] || []),
           )
@@ -300,6 +325,7 @@ export function createActions({
   return {
     add,
     addImported,
+    configureTabletop,
     restoreProject,
     remove,
     reset,

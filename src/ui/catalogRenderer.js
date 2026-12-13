@@ -1,3 +1,4 @@
+import { renderTabletopControls } from './tabletopControls.js';
 import { cards, categories } from '../catalog/presentation.js';
 import { element, thumbnail } from './dom.js';
 import { limits } from '../sharing/legacyCodec.js';
@@ -23,7 +24,7 @@ export function renderCatalog(document) {
       categories.find((c) => c.id === card.category).label,
     );
     preview.querySelector('img').id = `${card.id}Image`;
-    const heading = element(document, 'h2', '', card.name);
+    const heading = element(document, 'h2', '', card.heading ?? card.name);
     article.append(preview, heading);
     const configurable = card.select || card.fields;
     const form = element(document, 'div', 'product-options');
@@ -37,7 +38,8 @@ export function renderCatalog(document) {
       toggle.setAttribute('aria-controls', form.id);
       toggle.setAttribute('aria-label', `${card.name} options`);
       article.append(toggle);
-      form.append(element(document, 'h3', '', card.name));
+      if (card.id !== 'customDesk')
+        form.append(element(document, 'h3', '', card.name));
     }
     const controls = configurable ? form : article;
     if (card.description) {
@@ -50,6 +52,8 @@ export function renderCatalog(document) {
       description.dataset.measurementText = '';
       controls.append(description);
     }
+    if (card.id === 'customDesk')
+      renderTabletopControls(document, form, 'customDesk');
     if (card.select) {
       const label = element(document, 'label', '', card.select.label);
       label.htmlFor = card.select.id;
@@ -65,6 +69,11 @@ export function renderCatalog(document) {
       }
       controls.append(label, select);
     }
+    const sizes =
+      card.id === 'customDesk'
+        ? element(document, 'div', 'tabletop-sizes')
+        : null;
+    if (sizes) controls.append(sizes);
     for (const field of card.fields || []) {
       const label = element(document, 'label', '', `${field.label} (inches)`);
       label.htmlFor = field.id;
@@ -78,8 +87,14 @@ export function renderCatalog(document) {
       input.required = true;
       input.value = field.value;
       input.setAttribute('aria-describedby', `${card.id}Error`);
-      controls.append(label, input);
+      if (sizes) {
+        const wrapper = element(document, 'div');
+        wrapper.append(label, input);
+        sizes.append(wrapper);
+      } else controls.append(label, input);
     }
+    if (card.id === 'customDesk')
+      controls.append(controls.querySelector('details'));
     if (card.stand) {
       const label = element(document, 'label', 'checkbox-label');
       const input = element(document, 'input');

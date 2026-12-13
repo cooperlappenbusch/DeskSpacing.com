@@ -1,6 +1,13 @@
 import { importedType } from '../projects/projectRecords.js';
 import { readPrimitiveDimensions } from '../models/primitiveGeometry.js';
 
+export function readTabletop(object) {
+  if (object.userData.objectName !== 'customDesk') return;
+  const mesh = object.children[0];
+  const tabletop = mesh?.userData.tabletop;
+  if (tabletop) return { tabletop, texture: mesh.material[0].name };
+}
+
 // This is the only codec adapter aware of Three.js. The wire format stays plain data.
 export function objectToRecord(object) {
   const record = {
@@ -18,7 +25,9 @@ export function objectToRecord(object) {
   if (record.type.includes('Primitive')) {
     const mesh = object.children[0];
     record.dimensions = readPrimitiveDimensions(object);
-    record.texture = mesh.material.name;
+    const config = readTabletop(object);
+    if (config) Object.assign(record, config);
+    else record.texture = mesh.material.name;
   }
   return record;
 }

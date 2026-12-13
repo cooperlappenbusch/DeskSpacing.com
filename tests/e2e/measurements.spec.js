@@ -87,7 +87,7 @@ test('converts all inputs and annotations without scene or draft drift; persists
     await expect(page.locator('#referenceBoxL')).toHaveValue('39.37');
   }
   await unit.getByText('CM', { exact: true }).click();
-  await expect(page.locator('#customDeskW')).toHaveValue('2.54');
+  await expect(page.locator('#customDeskW')).toHaveValue('80');
   await expect(page.locator('#referenceSphereRadius')).toHaveValue('2.54');
   await expect(page.locator('#referenceBoxL')).toHaveAttribute('max', '25400');
   await expect(page.locator('#referenceBoxL')).toHaveAttribute('step', 'any');
@@ -128,7 +128,7 @@ test('unit selector fits the toolbar and remains usable with disabled storage', 
     unit.getByRole('radio', { name: 'Inches', exact: true }),
   ).toBeChecked();
   await unit.getByText('CM', { exact: true }).click();
-  await expect(page.locator('#customDeskL')).toHaveValue('2.54');
+  await expect(page.locator('#customDeskL')).toHaveValue('160');
   for (const width of [320, 375, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(
@@ -240,7 +240,7 @@ test('custom desk dimensions, validation, empty drafts and native keyboard selec
   await expect.poll(async () => (await snapshot(page)).length).toBe(1);
   expect((await snapshot(page))[0].dimensions).toEqual([
     100 / 2.54,
-    1,
+    3 / 2.54,
     50 / 2.54,
   ]);
   await page.locator('#customDeskL').fill('25400.01');

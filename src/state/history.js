@@ -1,8 +1,20 @@
+import { readTabletop } from '../sharing/sceneRecords.js';
+
+export function sameTabletop(left, right) {
+  return (
+    left?.texture === right?.texture &&
+    ['preset', 'edge', 'radius', 'grain'].every(
+      (key) => left?.tabletop?.[key] === right?.tabletop?.[key],
+    )
+  );
+}
+
 export const sameArray = (left, right) =>
   left.length === right.length &&
   left.every((value, index) => value === right[index]);
 
 export const sameValues = (left, right) =>
+  sameTabletop(left.config, right.config) &&
   ['position', 'rotation', 'scale', 'dimensions'].every((key) =>
     sameArray(left[key] || [], right[key] || []),
   );
@@ -12,6 +24,7 @@ export function captureValues(object, factory) {
     position: object.position.toArray(),
     rotation: object.rotation.toArray(),
     scale: object.scale.toArray(),
+    config: readTabletop(object),
     dimensions: factory?.primitiveDimensions?.(object) || null,
   };
 }
@@ -114,13 +127,18 @@ export function createHistory({
       for (const { object, values } of snapshot.entries) {
         if (
           values.dimensions &&
-          !sameArray(
-            values.dimensions,
-            factory?.primitiveDimensions?.(object) || [],
-          )
+          (!sameTabletop(values.config, readTabletop(object)) ||
+            !sameArray(
+              values.dimensions,
+              factory?.primitiveDimensions?.(object) || [],
+            ))
         ) {
           resizes.push(
-            factory.preparePrimitiveResize(object, values.dimensions),
+            factory.preparePrimitiveResize(
+              object,
+              values.dimensions,
+              values.config ?? {},
+            ),
           );
         }
       }

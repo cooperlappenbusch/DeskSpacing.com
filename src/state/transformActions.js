@@ -32,6 +32,7 @@ export function createTransformActions({
     const record = numerical.prepare(object, patch, options);
     const before = captureValues(object, factory);
     const after = {
+      config: before.config,
       position: record.position,
       rotation: [...record.rotation, object.rotation.order],
       scale: record.scale || before.scale,

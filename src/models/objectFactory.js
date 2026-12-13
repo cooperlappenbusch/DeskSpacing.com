@@ -1,3 +1,5 @@
+import { createTabletopMaterials } from './tabletopMaterials.js';
+import { manageTabletop } from './tabletopMesh.js';
 import { textures } from '../catalog/products.js';
 import { createModelLoader } from './modelLoader.js';
 import { disposeResources } from './resources.js';
@@ -7,20 +9,36 @@ import {
   readPrimitiveDimensions,
 } from './primitiveGeometry.js';
 
-export function createObjectFactory({ THREE, modelOptions, imports }) {
+export function createObjectFactory({
+  THREE,
+  modelOptions,
+  imports,
+  invalidateScene = () => {},
+}) {
   const models = createModelLoader(modelOptions);
   const textureLoader = new THREE.TextureLoader();
+  const acquireFinish = createTabletopMaterials(textureLoader, invalidateScene);
+  const tabletops = new WeakMap();
   const ownedResources = new WeakMap();
   const primitiveMeshes = new WeakMap();
   const importedFiles = new WeakMap();
   const released = new WeakSet();
   let disposed = false;
+  function createTabletopMesh() {
+    const mesh = new THREE.Mesh(undefined, null);
+    return { mesh, ...manageTabletop(mesh, acquireFinish) };
+  }
   async function create(record) {
     if (disposed) throw new Error('Object factory has been disposed.');
     if (!record.dimensions) {
       const { object, release } = await models.load(record.product);
       ownedResources.set(object, release);
       return object;
+    }
+    if (record.tabletop) {
+      const top = createTabletopMesh();
+      top.prepare(record.dimensions, record.tabletop, record.texture).commit();
+      return wrapPrimitive(record, top.mesh, top);
     }
     const geometry = createPrimitiveGeometry(
       THREE,
@@ -47,11 +65,19 @@ export function createObjectFactory({ THREE, modelOptions, imports }) {
     );
     material.name = record.texture;
     const mesh = new THREE.Mesh(geometry, material);
+    return wrapPrimitive(record, mesh);
+  }
+  function wrapPrimitive(record, mesh, top) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     const object = new THREE.Group();
     object.add(mesh);
     primitiveMeshes.set(object, mesh);
+    if (record.product === 'customDesk') {
+      top ??= manageTabletop(mesh, acquireFinish);
+      tabletops.set(object, top);
+      ownedResources.set(object, top.dispose);
+    }
     return object;
   }
   async function createImported(
@@ -101,10 +127,17 @@ export function createObjectFactory({ THREE, modelOptions, imports }) {
   }
   // Actions validate the complete proposed record before entering this method.
   // Allocate before swapping, so an allocation failure retains the old geometry.
-  function preparePrimitiveResize(object, dimensions) {
+  function preparePrimitiveResize(object, dimensions, config) {
     if (!primitiveDimensions(object))
       throw new Error('This object has no owned primitive geometry to resize.');
     const mesh = primitiveMeshes.get(object);
+    if (tabletops.has(object)) {
+      const { tabletop, texture } = config ?? {
+        tabletop: mesh.userData.tabletop,
+        texture: mesh.material[0]?.name,
+      };
+      return tabletops.get(object).prepare(dimensions, tabletop, texture);
+    }
     const geometry = createPrimitiveGeometry(
       THREE,
       object.userData.type,
@@ -143,6 +176,7 @@ export function createObjectFactory({ THREE, modelOptions, imports }) {
   }
   return {
     create,
+    createTabletopMesh,
     primitiveDimensions,
     resizePrimitive,
     preparePrimitiveResize,

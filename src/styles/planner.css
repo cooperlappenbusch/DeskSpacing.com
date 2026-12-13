@@ -1085,3 +1085,54 @@
 .planner-app .scene-objects li button[aria-pressed='true'] {
   border-color: var(--color-accent);
 }
+
+.planner-app .tabletop-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 480 / 208;
+  transform: scaleY(-1);
+  background: var(--color-thumbnail);
+  border-radius: var(--radius-control);
+}
+.planner-app [data-card='customDesk'].is-expanded .thumbnail-well {
+  display: none;
+}
+.planner-app [data-card='customDesk'].is-expanded .product-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.planner-app #customDeskThicknessHint,
+.planner-app #tabletopPreview {
+  margin-bottom: 12px;
+}
+.planner-app .tabletop-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.planner-app .tabletop-sizes label {
+  font-size: 11px;
+}
+.planner-app .tabletop-sizes input {
+  padding-inline: 5px;
+}
+.planner-app .tabletop-controls :is(input, select) {
+  margin-bottom: 12px;
+}
+.planner-app .tabletop-details summary {
+  font-size: 13px;
+}
+.planner-app .tabletop-details[open] summary {
+  margin-bottom: 12px;
+}
+
+.planner-app .tabletop-dimensions {
+  display: flex;
+  flex-direction: column;
+}
+.planner-app .tabletop-dimensions .numerical-transform-group:last-of-type {
+  order: -1;
+}
+.planner-app #selectionPreview:has(.tabletop-preview) {
+  aspect-ratio: 480 / 208;
+}
