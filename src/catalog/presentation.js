@@ -218,6 +218,45 @@ export const cards = [
   ),
   deskSpacingOptionsCard(
     'desks',
+    'MAGAZIN FRB Tabletop',
+    'Tabletop only',
+    [
+      [
+        'magazinFrb160x80LightGrey',
+        '160 × 80 cm · Light grey',
+        'Model thumbnails/magazin_frb_160x80_hellgrau.jpg',
+      ],
+      [
+        'magazinFrb160x80MediumGrey',
+        '160 × 80 cm · Medium grey',
+        'Model thumbnails/magazin_frb_160x80_mittelgrau_v2.jpg',
+      ],
+      [
+        'magazinFrb160x80Charcoal',
+        '160 × 80 cm · Charcoal',
+        'Model thumbnails/magazin_frb_160x80_charcoal.jpg',
+      ],
+      [
+        'magazinFrb180x80LightGrey',
+        '180 × 80 cm · Light grey',
+        'Model thumbnails/magazin_frb_180x80_hellgrau.jpg',
+      ],
+      [
+        'magazinFrb180x80MediumGrey',
+        '180 × 80 cm · Medium grey',
+        'Model thumbnails/magazin_frb_180x80_mittelgrau_v2.jpg',
+      ],
+      [
+        'magazinFrb180x80Charcoal',
+        '180 × 80 cm · Charcoal',
+        'Model thumbnails/magazin_frb_180x80_charcoal.jpg',
+      ],
+    ],
+    'Size and finish',
+    true,
+  ),
+  deskSpacingOptionsCard(
+    'desks',
     'Linoleum Tabletop',
     'Tabletop only',
     [
@@ -333,15 +372,20 @@ export const cards = [
   deskSpacingOptionsCard(
     'desks',
     'IKEA ALEX Drawer Unit',
-    '14.17" W × 22.83" D × 27.56" H',
+    undefined,
     [
       ['ikeaAlexWhite', 'White'],
       ['ikeaAlexBlackBrown', 'Black-brown'],
       ['ikeaAlexDarkGrey', 'Dark grey'],
       ['ikeaAlexGreyTurquoise', 'Grey-turquoise'],
       ['ikeaAlexWhiteStainedOak', 'White-stained oak'],
+      [
+        'ikeaAlexMobileDarkGreyBlack',
+        'Mobile · Dark grey and black',
+        'Model thumbnails/ikea_alex_mobile_dark_grey_black_09582664.jpg',
+      ],
     ],
-    'Finish',
+    'Configuration',
   ),
   deskSpacingCard(
     'blackStandingDeskFrame',
@@ -408,6 +452,21 @@ export const cards = [
         'LX gaming · Code workspace',
         'Model thumbnails/pg32ucwm_lx_gaming_code.jpg',
       ],
+      [
+        'asusPg32ucwmLxLowerOff',
+        'LX lower · Screen off',
+        'Model thumbnails/pg32ucwm_lx_lower_off.jpg',
+      ],
+      [
+        'asusPg32ucwmLxLowerOn',
+        'LX lower · Screen on',
+        'Model thumbnails/pg32ucwm_lx_lower_on.jpg',
+      ],
+      [
+        'asusPg32ucwmLxLowerCode',
+        'LX lower · Code workspace',
+        'Model thumbnails/pg32ucwm_lx_lower_code.jpg',
+      ],
     ],
     'Configuration',
   ),
@@ -445,6 +504,36 @@ export const cards = [
         'asusPg27ucwmLxGamingCode',
         'LX gaming · Code workspace',
         'Model thumbnails/pg27ucwm_lx_gaming_code.jpg',
+      ],
+      [
+        'asusPg27ucwmLxPortraitStraightOff',
+        'Portrait straight · Screen off',
+        'Model thumbnails/pg27ucwm_lx_portrait_straight_off.jpg',
+      ],
+      [
+        'asusPg27ucwmLxPortraitStraightOn',
+        'Portrait straight · Screen on',
+        'Model thumbnails/pg27ucwm_lx_portrait_straight_on.jpg',
+      ],
+      [
+        'asusPg27ucwmLxPortraitStraightCode',
+        'Portrait straight · Code workspace',
+        'Model thumbnails/pg27ucwm_lx_portrait_straight_code.jpg',
+      ],
+      [
+        'asusPg27ucwmLxPortraitTiltedOff',
+        'Portrait tilted · Screen off',
+        'Model thumbnails/pg27ucwm_lx_portrait_tilted_off.jpg',
+      ],
+      [
+        'asusPg27ucwmLxPortraitTiltedOn',
+        'Portrait tilted · Screen on',
+        'Model thumbnails/pg27ucwm_lx_portrait_tilted_on_v3.jpg',
+      ],
+      [
+        'asusPg27ucwmLxPortraitTiltedCode',
+        'Portrait tilted · Code workspace',
+        'Model thumbnails/pg27ucwm_lx_portrait_tilted_code.jpg',
       ],
     ],
     'Configuration',
@@ -525,8 +614,37 @@ export const cards = [
       ['hftekTriple10Deg', 'Single clamp · 10° inward'],
       ['hftekTriple20Deg', 'Single clamp · 20° inward'],
       ['hftekTripleMP230CN', 'MP230C-N dual clamp · 20° inward'],
+      [
+        'hftekTieFighter15Deg',
+        'TIE Fighter · 15° inward · Screens on',
+        'Model thumbnails/tie_fighter_32_27_15deg.jpg',
+      ],
+      [
+        'hftekTieFighter25Deg',
+        'TIE Fighter · 25° inward · Screens on',
+        'Model thumbnails/tie_fighter_32_27_25deg.jpg',
+      ],
+      [
+        'hftekTieFighterBottomAligned',
+        'TIE Fighter · 15° inward · Bottom aligned',
+        'Model thumbnails/tie_fighter_32_27_bottom_aligned.jpg',
+      ],
+      [
+        'hftekTieFighterScreensOff',
+        'TIE Fighter · 15° inward · Screens off',
+        'Model thumbnails/tie_fighter_32_27_screens_off.jpg',
+      ],
     ],
   ),
+  {
+    ...deskSpacingCard(
+      'hftekDual32And27Portrait',
+      'multi-monitor',
+      'HFTEK Dual 32″ + 27″ Portrait Workstation',
+      'ASUS OLED displays · 15° inward · Laptop and dock',
+    ),
+    thumbnail: 'Model thumbnails/dual_32_27_portrait.jpg',
+  },
   deskSpacingOptionsCard(
     'laptops',
     'iPad Pro 11″ with Magic Keyboard',

@@ -323,3 +323,26 @@ Dimension reference: https://support.apple.com/en-au/122211.
   preview uses its GLB filename stem under `public/images/Model thumbnails/`.
 - The PG32UCWM straight-pose screen-off and code models replace the two older
   LX Pro assets under their existing product IDs for saved setups.
+
+## December 13 tabletop, drawer and monitor batch
+
+- Source: user-supplied GLBs and PNGs received in `new_models` on 2026-12-13.
+  Original authorship, upstream URLs, redistribution rights and required credits
+  are unverified, including for embedded screen artwork and surface textures.
+- The MAGAZIN FRB Medium Grey v2 GLBs supersede the first Medium Grey pair.
+  The charcoal and Medium Grey PNGs are pixel-identical to their embedded images.
+- The tabletop finish faces were corrected to face up. The PG27UCWM tilted
+  portrait screen-off and code variants move the display surface forward by
+  0.9 mm to clear the bezel. The screen-on assembly groups all parts under a
+  single root for the planner. Catalog thumbnails are Chromium renders.
+
+## TIE Fighter workstation import pack
+
+- The five workstation GLBs in `public/models/monitors/setups`, their graphite
+  wallpapers and the supplied Blender renders were generated locally. The
+  catalog thumbnails use the supplied three-quarter renders. No manufacturer
+  CAD, photos or wallpaper files are included. The [source pack notes](docs/tie-fighter/README.md)
+  list the dimensional references.
+- ASUS, ROG, Apple, HFTEK and CalDigit names, design details and stylized
+  marks identify the reference products. No trademark permission, third-party
+  design license or endorsement has been verified.

@@ -3,6 +3,7 @@ const desktopY = 31.2;
 const rearClampZ = -63.5;
 const floorY = 1;
 const gertonBottomY = floorY + 0.7 * metersToInches;
+const magazinFrbDeskOffset = gertonBottomY + 0.0303 * metersToInches - desktopY;
 
 // These metre-scale GLBs share a +Z front and keep their authored mounting pivots.
 function deskSpacingModel(
@@ -58,6 +59,14 @@ function desktopLaptop(filename, z = -54) {
   return deskSpacingModel(filename, 'Laptop', [-18, desktopY, z], {
     deskRelative: true,
   });
+}
+
+function magazinFrbTabletop(filename) {
+  return deskSpacingModel(filename, 'FurnitureDeskNoSelect', [
+    0,
+    gertonBottomY,
+    -53,
+  ]);
 }
 
 function alexDrawerUnit(finish) {
@@ -188,6 +197,16 @@ export const products = {
     desktopY,
     -54,
   ),
+  magazinFrb160x80LightGrey: magazinFrbTabletop('magazin_frb_160x80_hellgrau'),
+  magazinFrb160x80MediumGrey: magazinFrbTabletop(
+    'magazin_frb_160x80_mittelgrau_v2',
+  ),
+  magazinFrb160x80Charcoal: magazinFrbTabletop('magazin_frb_160x80_charcoal'),
+  magazinFrb180x80LightGrey: magazinFrbTabletop('magazin_frb_180x80_hellgrau'),
+  magazinFrb180x80MediumGrey: magazinFrbTabletop(
+    'magazin_frb_180x80_mittelgrau_v2',
+  ),
+  magazinFrb180x80Charcoal: magazinFrbTabletop('magazin_frb_180x80_charcoal'),
   linoleumTabletop160x80Mushroom: deskSpacingModel(
     'linoleum_tabletop_160x80_mushroom',
     'FurnitureDeskNoSelect',
@@ -256,6 +275,11 @@ export const products = {
     'Furniture',
     [0, floorY, -53],
   ),
+  ikeaAlexMobileDarkGreyBlack: deskSpacingModel(
+    'ikea_alex_mobile_dark_grey_black_09582664',
+    'Furniture',
+    [-18, floorY, -53],
+  ),
   ikeaAlexWhite: alexDrawerUnit('white'),
   ikeaAlexBlackBrown: alexDrawerUnit('black_brown'),
   ikeaAlexDarkGrey: alexDrawerUnit('dark_grey'),
@@ -284,12 +308,33 @@ export const products = {
   asusPg32ucwmLxGamingOff: deskSpacingLxMonitor('pg32ucwm_lx_gaming_off'),
   asusPg32ucwmLxGamingOn: deskSpacingLxMonitor('pg32ucwm_lx_gaming_on'),
   asusPg32ucwmLxGamingCode: deskSpacingLxMonitor('pg32ucwm_lx_gaming_code'),
+  asusPg32ucwmLxLowerOff: deskSpacingLxMonitor('pg32ucwm_lx_lower_off'),
+  asusPg32ucwmLxLowerOn: deskSpacingLxMonitor('pg32ucwm_lx_lower_on'),
+  asusPg32ucwmLxLowerCode: deskSpacingLxMonitor('pg32ucwm_lx_lower_code'),
   asusPg27ucwmLxStraightOff: deskSpacingLxMonitor('pg27ucwm_lx_straight_off'),
   asusPg27ucwmLxStraightOn: deskSpacingLxMonitor('pg27ucwm_lx_straight_on'),
   asusPg27ucwmLxStraightCode: deskSpacingLxMonitor('pg27ucwm_lx_straight_code'),
   asusPg27ucwmLxGamingOff: deskSpacingLxMonitor('pg27ucwm_lx_gaming_off'),
   asusPg27ucwmLxGamingOn: deskSpacingLxMonitor('pg27ucwm_lx_gaming_on'),
   asusPg27ucwmLxGamingCode: deskSpacingLxMonitor('pg27ucwm_lx_gaming_code'),
+  asusPg27ucwmLxPortraitStraightOff: deskSpacingLxMonitor(
+    'pg27ucwm_lx_portrait_straight_off',
+  ),
+  asusPg27ucwmLxPortraitStraightOn: deskSpacingLxMonitor(
+    'pg27ucwm_lx_portrait_straight_on',
+  ),
+  asusPg27ucwmLxPortraitStraightCode: deskSpacingLxMonitor(
+    'pg27ucwm_lx_portrait_straight_code',
+  ),
+  asusPg27ucwmLxPortraitTiltedOff: deskSpacingLxMonitor(
+    'pg27ucwm_lx_portrait_tilted_off',
+  ),
+  asusPg27ucwmLxPortraitTiltedOn: deskSpacingLxMonitor(
+    'pg27ucwm_lx_portrait_tilted_on_v3',
+  ),
+  asusPg27ucwmLxPortraitTiltedCode: deskSpacingLxMonitor(
+    'pg27ucwm_lx_portrait_tilted_code',
+  ),
   lg27GM950BBPanel: deskSpacingMonitor(
     'lg_27gm950b_b_5k_high_detail_panel_only',
     0,
@@ -380,6 +425,31 @@ export const products = {
   ),
   hftekTripleMP230CN: deskSpacingClamp(
     'hftek_mp230c_n_triple_32_2x27_20deg',
+    0,
+    0.035 * metersToInches,
+  ),
+  hftekTieFighter15Deg: deskSpacingClamp(
+    'tie_fighter_32_27_15deg',
+    0,
+    0.035 * metersToInches,
+  ),
+  hftekTieFighter25Deg: deskSpacingClamp(
+    'tie_fighter_32_27_25deg',
+    0,
+    0.035 * metersToInches,
+  ),
+  hftekTieFighterBottomAligned: deskSpacingClamp(
+    'tie_fighter_32_27_bottom_aligned',
+    0,
+    0.035 * metersToInches,
+  ),
+  hftekTieFighterScreensOff: deskSpacingClamp(
+    'tie_fighter_32_27_screens_off',
+    0,
+    0.035 * metersToInches,
+  ),
+  hftekDual32And27Portrait: deskSpacingClamp(
+    'dual_32_27_portrait',
     0,
     0.035 * metersToInches,
   ),
@@ -1603,6 +1673,12 @@ export const textures = {
 };
 
 export const deskOffsets = {
+  magazinFrb160x80LightGrey: magazinFrbDeskOffset,
+  magazinFrb160x80MediumGrey: magazinFrbDeskOffset,
+  magazinFrb160x80Charcoal: magazinFrbDeskOffset,
+  magazinFrb180x80LightGrey: magazinFrbDeskOffset,
+  magazinFrb180x80MediumGrey: magazinFrbDeskOffset,
+  magazinFrb180x80Charcoal: magazinFrbDeskOffset,
   linoleumTabletop160x80Mushroom:
     gertonBottomY + 0.027 * metersToInches - desktopY,
   linoleumTabletop160x80Olive:

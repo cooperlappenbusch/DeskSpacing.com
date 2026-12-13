@@ -1,0 +1,990 @@
+[
+  {
+    "file": "dual_32_27_portrait.glb",
+    "extractionObstructions": [],
+    "bytes": 1816504,
+    "triangles": 37320,
+    "dimensions_mm": [
+      1076.567,
+      850.61,
+      421.83
+    ],
+    "min_mm": [
+      -552.14,
+      -148,
+      -144.563
+    ],
+    "max_mm": [
+      524.427,
+      702.61,
+      277.267
+    ],
+    "images": 2,
+    "primitives": 100,
+    "errors": 0,
+    "warnings": 0,
+    "unmaskedSamples": {},
+    "contacts": [
+      [
+        "VESA 100 | centre",
+        "Crossbar"
+      ],
+      [
+        "VESA 100 | centre",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Dock | open saddle",
+        "Crossbar"
+      ],
+      [
+        "Dock | open saddle",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Thunderbolt and dock power",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Centre display lead",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Collar L",
+        "Crossbar"
+      ],
+      [
+        "Collar L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Crossbar"
+      ],
+      [
+        "Loom L",
+        "Centre display lead"
+      ],
+      [
+        "Loom L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Collar L"
+      ],
+      [
+        "Collar R",
+        "Crossbar"
+      ],
+      [
+        "Collar R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Crossbar"
+      ],
+      [
+        "Loom R",
+        "Thunderbolt and dock power"
+      ],
+      [
+        "Loom R",
+        "Loom L"
+      ],
+      [
+        "Loom R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Collar R"
+      ],
+      [
+        "Wing R",
+        "Collar R"
+      ],
+      [
+        "VESA 100 | R",
+        "Wing R"
+      ],
+      [
+        "VESA 100 | R",
+        "XG27AQWMG enclosure R"
+      ],
+      [
+        "Vertical cradle R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Vertical cradle R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Vertical cradle R"
+      ],
+      [
+        "USB-C service loop R",
+        "Loom R"
+      ],
+      [
+        "USB-C service loop R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Portrait display lead R",
+        "Loom R"
+      ],
+      [
+        "Portrait display lead R",
+        "Wing R"
+      ],
+      [
+        "Portrait display lead R",
+        "XG27AQWMG enclosure R"
+      ]
+    ]
+  },
+  {
+    "file": "tie_fighter_32_27_15deg.glb",
+    "extractionObstructions": [],
+    "bytes": 2143116,
+    "triangles": 49978,
+    "dimensions_mm": [
+      1438.854,
+      850.61,
+      421.83
+    ],
+    "min_mm": [
+      -719.427,
+      -148,
+      -144.563
+    ],
+    "max_mm": [
+      719.427,
+      702.61,
+      277.267
+    ],
+    "images": 3,
+    "primitives": 124,
+    "errors": 0,
+    "warnings": 0,
+    "unmaskedSamples": {},
+    "contacts": [
+      [
+        "VESA 100 | centre",
+        "Crossbar"
+      ],
+      [
+        "VESA 100 | centre",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Dock | open saddle",
+        "Crossbar"
+      ],
+      [
+        "Dock | open saddle",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Thunderbolt and dock power",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Centre display lead",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Collar L",
+        "Crossbar"
+      ],
+      [
+        "Collar L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Crossbar"
+      ],
+      [
+        "Loom L",
+        "Centre display lead"
+      ],
+      [
+        "Loom L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Collar L"
+      ],
+      [
+        "Wing L",
+        "Collar L"
+      ],
+      [
+        "VESA 100 | L",
+        "Wing L"
+      ],
+      [
+        "VESA 100 | L",
+        "XG27AQWMG enclosure L"
+      ],
+      [
+        "Vertical cradle L",
+        "MacBook Pro 14 | Silver"
+      ],
+      [
+        "Cradle return -1 -1",
+        "Wing L"
+      ],
+      [
+        "Cradle return -1 -1",
+        "Vertical cradle L"
+      ],
+      [
+        "Cradle return -1 1",
+        "Wing L"
+      ],
+      [
+        "Cradle return -1 1",
+        "Vertical cradle L"
+      ],
+      [
+        "USB-C service loop L",
+        "Loom L"
+      ],
+      [
+        "USB-C service loop L",
+        "MacBook Pro 14 | Silver"
+      ],
+      [
+        "Portrait display lead L",
+        "Loom L"
+      ],
+      [
+        "Portrait display lead L",
+        "Wing L"
+      ],
+      [
+        "Portrait display lead L",
+        "XG27AQWMG enclosure L"
+      ],
+      [
+        "Collar R",
+        "Crossbar"
+      ],
+      [
+        "Collar R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Crossbar"
+      ],
+      [
+        "Loom R",
+        "Thunderbolt and dock power"
+      ],
+      [
+        "Loom R",
+        "Loom L"
+      ],
+      [
+        "Loom R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Collar R"
+      ],
+      [
+        "Wing R",
+        "Collar R"
+      ],
+      [
+        "VESA 100 | R",
+        "Wing R"
+      ],
+      [
+        "VESA 100 | R",
+        "XG27AQWMG enclosure R"
+      ],
+      [
+        "Vertical cradle R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Vertical cradle R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Vertical cradle R"
+      ],
+      [
+        "USB-C service loop R",
+        "Loom R"
+      ],
+      [
+        "USB-C service loop R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Portrait display lead R",
+        "Loom R"
+      ],
+      [
+        "Portrait display lead R",
+        "Wing R"
+      ],
+      [
+        "Portrait display lead R",
+        "XG27AQWMG enclosure R"
+      ]
+    ]
+  },
+  {
+    "file": "tie_fighter_32_27_25deg.glb",
+    "extractionObstructions": [],
+    "bytes": 2143112,
+    "triangles": 49978,
+    "dimensions_mm": [
+      1400.565,
+      850.61,
+      458.545
+    ],
+    "min_mm": [
+      -700.283,
+      -148,
+      -120.91
+    ],
+    "max_mm": [
+      700.283,
+      702.61,
+      337.635
+    ],
+    "images": 3,
+    "primitives": 124,
+    "errors": 0,
+    "warnings": 0,
+    "unmaskedSamples": {},
+    "contacts": [
+      [
+        "VESA 100 | centre",
+        "Crossbar"
+      ],
+      [
+        "VESA 100 | centre",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Dock | open saddle",
+        "Crossbar"
+      ],
+      [
+        "Dock | open saddle",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Thunderbolt and dock power",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Centre display lead",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Collar L",
+        "Crossbar"
+      ],
+      [
+        "Collar L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Crossbar"
+      ],
+      [
+        "Loom L",
+        "Centre display lead"
+      ],
+      [
+        "Loom L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Collar L"
+      ],
+      [
+        "Wing L",
+        "Collar L"
+      ],
+      [
+        "VESA 100 | L",
+        "Wing L"
+      ],
+      [
+        "VESA 100 | L",
+        "XG27AQWMG enclosure L"
+      ],
+      [
+        "Vertical cradle L",
+        "MacBook Pro 14 | Silver"
+      ],
+      [
+        "Cradle return -1 -1",
+        "Wing L"
+      ],
+      [
+        "Cradle return -1 -1",
+        "Vertical cradle L"
+      ],
+      [
+        "Cradle return -1 1",
+        "Wing L"
+      ],
+      [
+        "Cradle return -1 1",
+        "Vertical cradle L"
+      ],
+      [
+        "USB-C service loop L",
+        "Loom L"
+      ],
+      [
+        "USB-C service loop L",
+        "MacBook Pro 14 | Silver"
+      ],
+      [
+        "Portrait display lead L",
+        "Loom L"
+      ],
+      [
+        "Portrait display lead L",
+        "Wing L"
+      ],
+      [
+        "Portrait display lead L",
+        "XG27AQWMG enclosure L"
+      ],
+      [
+        "Collar R",
+        "Crossbar"
+      ],
+      [
+        "Collar R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Crossbar"
+      ],
+      [
+        "Loom R",
+        "Thunderbolt and dock power"
+      ],
+      [
+        "Loom R",
+        "Loom L"
+      ],
+      [
+        "Loom R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Collar R"
+      ],
+      [
+        "Wing R",
+        "Collar R"
+      ],
+      [
+        "VESA 100 | R",
+        "Wing R"
+      ],
+      [
+        "VESA 100 | R",
+        "XG27AQWMG enclosure R"
+      ],
+      [
+        "Vertical cradle R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Vertical cradle R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Vertical cradle R"
+      ],
+      [
+        "USB-C service loop R",
+        "Loom R"
+      ],
+      [
+        "USB-C service loop R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Portrait display lead R",
+        "Loom R"
+      ],
+      [
+        "Portrait display lead R",
+        "Wing R"
+      ],
+      [
+        "Portrait display lead R",
+        "XG27AQWMG enclosure R"
+      ]
+    ]
+  },
+  {
+    "file": "tie_fighter_32_27_bottom_aligned.glb",
+    "extractionObstructions": [],
+    "bytes": 2163000,
+    "triangles": 50702,
+    "dimensions_mm": [
+      1438.854,
+      850.61,
+      421.83
+    ],
+    "min_mm": [
+      -719.427,
+      -148,
+      -144.563
+    ],
+    "max_mm": [
+      719.427,
+      702.61,
+      277.267
+    ],
+    "images": 3,
+    "primitives": 124,
+    "errors": 0,
+    "warnings": 0,
+    "unmaskedSamples": {},
+    "contacts": [
+      [
+        "VESA 100 | centre",
+        "Crossbar"
+      ],
+      [
+        "VESA 100 | centre",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Dock | open saddle",
+        "Crossbar"
+      ],
+      [
+        "Dock | open saddle",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Thunderbolt and dock power",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Centre display lead",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Collar L",
+        "Crossbar"
+      ],
+      [
+        "Collar L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Crossbar"
+      ],
+      [
+        "Loom L",
+        "Centre display lead"
+      ],
+      [
+        "Loom L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Collar L"
+      ],
+      [
+        "Wing L",
+        "Collar L"
+      ],
+      [
+        "VESA 100 | L",
+        "Wing L"
+      ],
+      [
+        "VESA 100 | L",
+        "XG27AQWMG enclosure L"
+      ],
+      [
+        "Vertical cradle L",
+        "MacBook Pro 14 | Silver"
+      ],
+      [
+        "Cradle return -1 -1",
+        "Wing L"
+      ],
+      [
+        "Cradle return -1 -1",
+        "Vertical cradle L"
+      ],
+      [
+        "Cradle return -1 1",
+        "Wing L"
+      ],
+      [
+        "Cradle return -1 1",
+        "Vertical cradle L"
+      ],
+      [
+        "USB-C service loop L",
+        "Loom L"
+      ],
+      [
+        "USB-C service loop L",
+        "MacBook Pro 14 | Silver"
+      ],
+      [
+        "Portrait display lead L",
+        "Loom L"
+      ],
+      [
+        "Portrait display lead L",
+        "Wing L"
+      ],
+      [
+        "Portrait display lead L",
+        "XG27AQWMG enclosure L"
+      ],
+      [
+        "Collar R",
+        "Crossbar"
+      ],
+      [
+        "Collar R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Crossbar"
+      ],
+      [
+        "Loom R",
+        "Thunderbolt and dock power"
+      ],
+      [
+        "Loom R",
+        "Loom L"
+      ],
+      [
+        "Loom R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Collar R"
+      ],
+      [
+        "Wing R",
+        "Collar R"
+      ],
+      [
+        "VESA 100 | R",
+        "Wing R"
+      ],
+      [
+        "VESA 100 | R",
+        "XG27AQWMG enclosure R"
+      ],
+      [
+        "Vertical cradle R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Vertical cradle R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Vertical cradle R"
+      ],
+      [
+        "USB-C service loop R",
+        "Loom R"
+      ],
+      [
+        "USB-C service loop R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Portrait display lead R",
+        "Loom R"
+      ],
+      [
+        "Portrait display lead R",
+        "Wing R"
+      ],
+      [
+        "Portrait display lead R",
+        "XG27AQWMG enclosure R"
+      ]
+    ]
+  },
+  {
+    "file": "tie_fighter_32_27_screens_off.glb",
+    "extractionObstructions": [],
+    "bytes": 1775216,
+    "triangles": 49978,
+    "dimensions_mm": [
+      1438.854,
+      850.61,
+      421.83
+    ],
+    "min_mm": [
+      -719.427,
+      -148,
+      -144.563
+    ],
+    "max_mm": [
+      719.427,
+      702.61,
+      277.267
+    ],
+    "images": 0,
+    "primitives": 124,
+    "errors": 0,
+    "warnings": 0,
+    "unmaskedSamples": {},
+    "contacts": [
+      [
+        "VESA 100 | centre",
+        "Crossbar"
+      ],
+      [
+        "VESA 100 | centre",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Dock | open saddle",
+        "Crossbar"
+      ],
+      [
+        "Dock | open saddle",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Thunderbolt and dock power",
+        "CalDigit TS5 Plus"
+      ],
+      [
+        "Centre display lead",
+        "XG32UCWMG enclosure"
+      ],
+      [
+        "Collar L",
+        "Crossbar"
+      ],
+      [
+        "Collar L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Crossbar"
+      ],
+      [
+        "Loom L",
+        "Centre display lead"
+      ],
+      [
+        "Loom L",
+        "Pole L and C clamp"
+      ],
+      [
+        "Loom L",
+        "Collar L"
+      ],
+      [
+        "Wing L",
+        "Collar L"
+      ],
+      [
+        "VESA 100 | L",
+        "Wing L"
+      ],
+      [
+        "VESA 100 | L",
+        "XG27AQWMG enclosure L"
+      ],
+      [
+        "Vertical cradle L",
+        "MacBook Pro 14 | Silver"
+      ],
+      [
+        "Cradle return -1 -1",
+        "Wing L"
+      ],
+      [
+        "Cradle return -1 -1",
+        "Vertical cradle L"
+      ],
+      [
+        "Cradle return -1 1",
+        "Wing L"
+      ],
+      [
+        "Cradle return -1 1",
+        "Vertical cradle L"
+      ],
+      [
+        "USB-C service loop L",
+        "Loom L"
+      ],
+      [
+        "USB-C service loop L",
+        "MacBook Pro 14 | Silver"
+      ],
+      [
+        "Portrait display lead L",
+        "Loom L"
+      ],
+      [
+        "Portrait display lead L",
+        "Wing L"
+      ],
+      [
+        "Portrait display lead L",
+        "XG27AQWMG enclosure L"
+      ],
+      [
+        "Collar R",
+        "Crossbar"
+      ],
+      [
+        "Collar R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Crossbar"
+      ],
+      [
+        "Loom R",
+        "Thunderbolt and dock power"
+      ],
+      [
+        "Loom R",
+        "Loom L"
+      ],
+      [
+        "Loom R",
+        "Pole R and C clamp"
+      ],
+      [
+        "Loom R",
+        "Collar R"
+      ],
+      [
+        "Wing R",
+        "Collar R"
+      ],
+      [
+        "VESA 100 | R",
+        "Wing R"
+      ],
+      [
+        "VESA 100 | R",
+        "XG27AQWMG enclosure R"
+      ],
+      [
+        "Vertical cradle R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 -1",
+        "Vertical cradle R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Wing R"
+      ],
+      [
+        "Cradle return 1 1",
+        "Vertical cradle R"
+      ],
+      [
+        "USB-C service loop R",
+        "Loom R"
+      ],
+      [
+        "USB-C service loop R",
+        "Business notebook 14 | Graphite"
+      ],
+      [
+        "Portrait display lead R",
+        "Loom R"
+      ],
+      [
+        "Portrait display lead R",
+        "Wing R"
+      ],
+      [
+        "Portrait display lead R",
+        "XG27AQWMG enclosure R"
+      ]
+    ]
+  }
+]
