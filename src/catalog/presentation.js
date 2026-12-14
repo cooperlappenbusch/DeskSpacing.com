@@ -424,48 +424,18 @@ export const cards = [
       ['asusPG32UCWMPanelCode', 'Panel only · Code workspace'],
       [
         'asusPG32UCWMLXPro',
-        'LX straight · Screen off',
+        'LX adjustable · Screen off',
         'Model thumbnails/pg32ucwm_lx_v4_off.jpg',
       ],
       [
         'asusPg32ucwmLxStraightOn',
-        'LX straight · Screen on',
+        'LX adjustable · Screen on',
         'Model thumbnails/pg32ucwm_lx_v4_on.jpg',
       ],
       [
         'asusPG32UCWMLXProCode',
-        'LX straight · Code workspace',
+        'LX adjustable · Code workspace',
         'Model thumbnails/pg32ucwm_lx_v4_code.jpg',
-      ],
-      [
-        'asusPg32ucwmLxGamingOff',
-        'LX gaming · Screen off',
-        'Model thumbnails/pg32ucwm_lx_gaming_off.jpg',
-      ],
-      [
-        'asusPg32ucwmLxGamingOn',
-        'LX gaming · Screen on',
-        'Model thumbnails/pg32ucwm_lx_gaming_on.jpg',
-      ],
-      [
-        'asusPg32ucwmLxGamingCode',
-        'LX gaming · Code workspace',
-        'Model thumbnails/pg32ucwm_lx_gaming_code.jpg',
-      ],
-      [
-        'asusPg32ucwmLxLowerOff',
-        'LX lower · Screen off',
-        'Model thumbnails/pg32ucwm_lx_lower_off.jpg',
-      ],
-      [
-        'asusPg32ucwmLxLowerOn',
-        'LX lower · Screen on',
-        'Model thumbnails/pg32ucwm_lx_lower_on.jpg',
-      ],
-      [
-        'asusPg32ucwmLxLowerCode',
-        'LX lower · Code workspace',
-        'Model thumbnails/pg32ucwm_lx_lower_code.jpg',
       ],
     ],
     'Configuration',
@@ -477,48 +447,18 @@ export const cards = [
     [
       [
         'asusPg27ucwmLxStraightOff',
-        'LX straight · Screen off',
+        'LX adjustable · Screen off',
         'Model thumbnails/pg27ucwm_lx_straight_off.jpg',
       ],
       [
         'asusPg27ucwmLxStraightOn',
-        'LX straight · Screen on',
+        'LX adjustable · Screen on',
         'Model thumbnails/pg27ucwm_lx_straight_on.jpg',
       ],
       [
         'asusPg27ucwmLxStraightCode',
-        'LX straight · Code workspace',
+        'LX adjustable · Code workspace',
         'Model thumbnails/pg27ucwm_lx_straight_code.jpg',
-      ],
-      [
-        'asusPg27ucwmLxGamingOff',
-        'LX gaming · Screen off',
-        'Model thumbnails/pg27ucwm_lx_gaming_off.jpg',
-      ],
-      [
-        'asusPg27ucwmLxGamingOn',
-        'LX gaming · Screen on',
-        'Model thumbnails/pg27ucwm_lx_gaming_on.jpg',
-      ],
-      [
-        'asusPg27ucwmLxGamingCode',
-        'LX gaming · Code workspace',
-        'Model thumbnails/pg27ucwm_lx_gaming_code.jpg',
-      ],
-      [
-        'asusPg27ucwmLxPortraitStraightOff',
-        'Portrait straight · Screen off',
-        'Model thumbnails/pg27ucwm_lx_portrait_straight_off.jpg',
-      ],
-      [
-        'asusPg27ucwmLxPortraitStraightOn',
-        'Portrait straight · Screen on',
-        'Model thumbnails/pg27ucwm_lx_portrait_straight_on.jpg',
-      ],
-      [
-        'asusPg27ucwmLxPortraitStraightCode',
-        'Portrait straight · Code workspace',
-        'Model thumbnails/pg27ucwm_lx_portrait_straight_code.jpg',
       ],
       [
         'asusPg27ucwmLxPortraitTiltedOff',

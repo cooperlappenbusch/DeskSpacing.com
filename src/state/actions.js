@@ -1,3 +1,4 @@
+import { migrateModel } from '../sharing/poseCodec.js';
 import { baseLocked, samePose } from '../models/articulation.js';
 import { createArticulationActions } from './articulationActions.js';
 import { createRecord, defaults, isDesk } from '../catalog/configuration.js';
@@ -225,6 +226,7 @@ export function createActions({
   }
 
   async function restore(records) {
+    if (Array.isArray(records)) records = records.map(migrateModel);
     validateRecords(records);
     const current = state.objects.map(objectToRecord);
     if (
@@ -251,6 +253,7 @@ export function createActions({
   }
 
   function restoreProject(records, { files, signal, generation }) {
+    if (Array.isArray(records)) records = records.map(migrateModel);
     validateProjectRecords(records);
     return restoreRecords(
       records,

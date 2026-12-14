@@ -142,17 +142,117 @@ it.each(Object.keys(assemblies))(
     checkOriginal();
   },
 );
-it('uses the tilted plate frame and remaining travel of the LX gaming preset', async () => {
-  const { actions, arm } = planner();
-  const object = await actions.add('asusPg27ucwmLxGamingOn');
+it.each([
+  ['27', 'Gaming', { tilt: -12 }],
+  ['32', 'Gaming', { tilt: -12 }],
+  ['27', 'PortraitStraight', { roll: 90 }],
+  ['32', 'Lower', { height: -40 }],
+])(
+  'restores all screen finishes of the %s-inch LX %s at the saved transform',
+  async (size, variant, joints) => {
+    const { actions, state } = planner();
+    const finishes = ['Off', 'On', 'Code'];
+    const tokens = finishes.map(
+      (finish) =>
+        'Monitor|asusPg' +
+        size +
+        'ucwmLx' +
+        variant +
+        finish +
+        '|4,5,6,|0.1,0.2,0.3,|',
+    );
+    const records = decodeSetup('[ ' + tokens.join(' ') + ' ]');
+    await actions.restore(records);
+    const products =
+      size === '27'
+        ? finishes.map((finish) => 'asusPg27ucwmLxStraight' + finish)
+        : [lx, 'asusPg32ucwmLxStraightOn', 'asusPG32UCWMLXProCode'];
+    const saved = state.objects.map(objectToRecord);
+    expect(saved).toEqual(
+      products.map((product) => ({
+        type: 'Monitor',
+        product,
+        position: [4, 5, 6],
+        rotation: [0.1, 0.2, 0.3],
+        pose: { locked: false, joints, mounts: {} },
+      })),
+    );
+    expect(decodeSetup(encodeSetup(saved))).toEqual(saved);
+    for (const object of state.objects) {
+      const root = object.children[0].children[0];
+      object.updateMatrixWorld(true);
+      const image = find(object, 'OLED active image');
+      const center = root.worldToLocal(
+        new THREE.Box3()
+          .setFromObject(image, true)
+          .getCenter(new THREE.Vector3()),
+      );
+      const expectedY = {
+        Gaming: size === '27' ? 0.4352 : 0.43549,
+        Lower: 0.3747,
+        PortraitStraight: 0.4147,
+      }[variant];
+      expect(center.y).toBeCloseTo(expectedY, 5);
+      expect(find(object, 'Rear OSD joystick').parent).toBe(image.parent);
+      if (variant === 'PortraitStraight') {
+        const right = new THREE.Vector3(1, 0, 0).transformDirection(
+          image.matrixWorld,
+        );
+        close(
+          right,
+          new THREE.Vector3(0, 1, 0).transformDirection(root.matrixWorld),
+        );
+      }
+    }
+  },
+);
+
+it('rebases existing gaming adjustments once when opening a local project', async () => {
+  const { actions, state } = planner();
+  const old = {
+    type: 'Monitor',
+    product: 'asusPg32ucwmLxGamingCode',
+    position: [1, 2, 3],
+    rotation: [0, 1, 0],
+    pose: {
+      locked: true,
+      joints: { tilt: 17, roll: 23, swing: -42, height: -5 },
+      mounts: {},
+    },
+  };
+  const restore = () =>
+    actions.restoreProject([old], {
+      files: new Map(),
+      generation: state.generation,
+    });
+  await restore();
+  expect(readPose(state.objects[0])).toEqual({
+    ...old.pose,
+    joints: { ...old.pose.joints, tilt: 5 },
+  });
+  expect(old.pose.joints.tilt).toBe(17);
+  old.pose.joints.tilt = -58;
+  await restore();
+  expect(readPose(state.objects[0]).joints.tilt).toBe(-70);
+  old.pose.joints.tilt = -59;
+  expect(restore).toThrow();
+  expect(readPose(state.objects[0]).joints.tilt).toBe(-70);
+});
+
+it('uses the neutral LX plate frame and full travel after gaming migration', async () => {
+  const { actions, arm, state } = planner();
+  await actions.restore(
+    decodeSetup('[ Monitor|asusPg27ucwmLxGamingOn|0,0,0,|0,0,0,| ]'),
+  );
+  const [object] = state.objects;
   const plate = find(object, 'Ergotron VESA 100 plate');
   const normal = () => plate.getWorldDirection(new THREE.Vector3());
   arm.lock(object, true);
   expect(normal().y).toBeCloseTo(Math.sin(Math.PI / 15));
-  arm.adjust(object, 'tilt', 12);
+  arm.adjust(object, 'tilt', 0);
   close(normal(), new THREE.Vector3(0, 0, 1));
-  arm.adjust(object, 'tilt', -58);
-  expect(() => arm.adjust(object, 'tilt', -59)).toThrow();
+  arm.adjust(object, 'tilt', -70);
+  expect(() => arm.adjust(object, 'tilt', -71)).toThrow();
   const initial = normal();
   const pivot = at(plate, 0, 0.4147, 0.0476);
   arm.adjust(object, 'roll', 90);
@@ -393,6 +493,162 @@ it('slides the triple crossbar on both posts and keeps all three VESA interfaces
   }
   arm.reset(object);
   mounts.forEach((m, i) => close(at(m), initial[i]));
+});
+
+it.each([
+  'hftekTriple10Deg',
+  'hftekTriple20Deg',
+  'hftekTripleMP230CN',
+  'hftekTieFighter15Deg',
+  'hftekTieFighter25Deg',
+  'hftekTieFighterBottomAligned',
+  'hftekTieFighterScreensOff',
+  'hftekDual32And27Portrait',
+])('picks, poses, duplicates and reloads the real heads of %s', async (id) => {
+  const { actions, state, selection, camera, arm, controls } = planner();
+  const object = await actions.add(id);
+  const dual = id === 'hftekDual32And27Portrait';
+  const workstation = dual || id.startsWith('hftekTieFighter');
+  const single = !workstation && id !== 'hftekTripleMP230CN';
+  const post = find(
+    object,
+    workstation
+      ? 'Pole L and C clamp'
+      : single
+        ? 'Mount / vertical support pole'
+        : 'MP230C-N / Left support pole',
+  );
+  const sides = dual ? ['center', 'right'] : ['left', 'center', 'right'];
+  const label = { left: 'L', right: 'R', center: 'centre' };
+  const display = (root, side) =>
+    find(
+      root,
+      workstation
+        ? side === 'center'
+          ? 'Centre | XG32UCWMG'
+          : 'Portrait ' + label[side] + ' | XG27AQWMG'
+        : side.toUpperCase() + ' / VESA_CENTER',
+    );
+  actions.transforms.setPosition(object, { x: 7, z: -26 });
+  actions.transforms.setRotationDegrees(object, { y: 31 });
+  expect(controls.object).toBe(object);
+  arm.lock(object, true);
+  expect(controls.object).toBeNull();
+  const fixed = at(post);
+  const points = () =>
+    sides.map((side) => at(display(object, side), 0.05, 0.05, 0));
+  const original = points();
+  arm.adjust(object, 'bar', -30);
+  points().forEach((p, i) =>
+    close(p, original[i].clone().add(new THREE.Vector3(0, -30 / 25.4, 0))),
+  );
+  if (workstation) {
+    expect(find(object, 'Cable management').visible).toBe(false);
+    close(
+      at(find(object, 'Dock system')),
+      at(find(object, 'Crossbar'), 0, 0, -0.048),
+    );
+  }
+  for (const side of sides) {
+    const screen = display(object, side);
+    camera.position.copy(at(screen, 0, 0, 0.5));
+    camera.lookAt(at(screen));
+    selection.mouseSelect({ x: 0, y: 0 });
+    expect(selection.pickedComponent).toBe(side);
+    const before = points();
+    if (side !== 'center') {
+      const y = at(screen).y;
+      arm.adjust(object, side + 'Wing', 7);
+      expect(at(screen).y).toBeCloseTo(y, 7);
+    }
+    if (workstation || side !== 'center') {
+      const p = at(screen);
+      arm.adjust(object, side + 'Slide', 20);
+      expect(at(screen).distanceTo(p)).toBeCloseTo(20 / 25.4, 7);
+      expect(at(screen).y).toBeCloseTo(p.y, 7);
+    } else expect(() => arm.adjust(object, 'centerSlide', 10)).toThrow();
+    if (!single) arm.adjust(object, side + 'Height', 5);
+    expect(() => arm.adjust(object, side + 'Tilt', 16)).toThrow();
+    arm.adjust(object, side + 'Pan', -8);
+    arm.adjust(object, side + 'Tilt', 12);
+    const origin = at(screen);
+    arm.adjust(object, side + 'Roll', 90);
+    close(at(screen), origin);
+    points().forEach((p, i) => {
+      if (sides[i] !== side) close(p, before[i]);
+      else expect(p.distanceTo(before[i])).toBeGreaterThan(1);
+    });
+    if (workstation) {
+      // Shoot through a VESA hole from the display face. A detached plate
+      // or a rotation about the wrong frame changes the hit depth.
+      const plate = find(object, 'VESA 100 | ' + label[side]);
+      const ray = new THREE.Raycaster(
+        at(screen, 0.05, 0.05, 0),
+        screen.getWorldDirection(new THREE.Vector3()).negate(),
+      );
+      plate.updateWorldMatrix(true, true);
+      const hit = ray.intersectObject(plate)[0];
+      expect(hit.distance * 25.4).toBeCloseTo(
+        side === 'center' ? 70.75 : 63.4,
+        3,
+      );
+      expect(hitComponent(object, hit.object)).toBe(side);
+    } else {
+      const core = find(object, 'Mount / ' + side.toUpperCase() + ' VESA core');
+      close(at(screen, 0.05, 0.05, 0), at(core, 0.05, 0.05, 0.003));
+    }
+    close(at(post), fixed);
+  }
+  const posed = points();
+  const saved = objectToRecord(object);
+  const copy = await arm.duplicate(object);
+  expect(readPose(copy)).toEqual(saved.pose);
+  arm.reset(copy);
+  expect(readPose(object)).toEqual(saved.pose);
+  if (workstation) expect(find(copy, 'Cable management').visible).toBe(true);
+  await actions.restore(decodeSetup(encodeSetup([saved])));
+  const [restored] = state.objects;
+  expect(readPose(restored)).toEqual(saved.pose);
+  sides.forEach((side, i) =>
+    close(at(display(restored, side), 0.05, 0.05, 0), posed[i]),
+  );
+  selection.pick(restored);
+  arm.lock(restored, false);
+  expect(controls.object).toBe(restored);
+});
+
+it('moves the laptop with its wing and keeps the 15° screen finishes in sync', async () => {
+  const { actions, arm } = planner();
+  const on = await actions.add('hftekTieFighter15Deg');
+  const off = await actions.add('hftekTieFighterScreensOff');
+  for (const object of [on, off]) {
+    arm.lock(object, true);
+    const laptop = find(object, 'Left cassette');
+    const before = at(laptop);
+    arm.adjust(object, 'leftWing', 30);
+    expect(() => arm.adjust(object, 'leftWing', 31)).toThrow();
+    const swung = at(laptop);
+    expect(swung.distanceTo(before)).toBeGreaterThan(1);
+    arm.adjust(object, 'leftSlide', 81);
+    expect(() => arm.adjust(object, 'leftSlide', 82)).toThrow();
+    arm.adjust(object, 'leftHeight', -10);
+    arm.adjust(object, 'leftPan', 15);
+    arm.adjust(object, 'leftTilt', -15);
+    arm.adjust(object, 'leftRoll', -90);
+    close(at(laptop), swung);
+  }
+  for (const name of [
+    'Left cassette',
+    'Carriage | L',
+    'Pin | L',
+    'VESA 100 | L',
+    'OLED left',
+  ]) {
+    close(
+      at(find(on, name), 0.05, 0.05, 0),
+      at(find(off, name), 0.05, 0.05, 0),
+    );
+  }
 });
 
 const hx = 'ergotronHXDualCrossbar';

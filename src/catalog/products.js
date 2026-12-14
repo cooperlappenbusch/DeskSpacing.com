@@ -305,27 +305,9 @@ export const products = {
   asusPG32UCWMLXPro: deskSpacingLxMonitor('pg32ucwm_lx_v4_off'),
   asusPg32ucwmLxStraightOn: deskSpacingLxMonitor('pg32ucwm_lx_v4_on'),
   asusPG32UCWMLXProCode: deskSpacingLxMonitor('pg32ucwm_lx_v4_code'),
-  asusPg32ucwmLxGamingOff: deskSpacingLxMonitor('pg32ucwm_lx_gaming_off'),
-  asusPg32ucwmLxGamingOn: deskSpacingLxMonitor('pg32ucwm_lx_gaming_on'),
-  asusPg32ucwmLxGamingCode: deskSpacingLxMonitor('pg32ucwm_lx_gaming_code'),
-  asusPg32ucwmLxLowerOff: deskSpacingLxMonitor('pg32ucwm_lx_lower_off'),
-  asusPg32ucwmLxLowerOn: deskSpacingLxMonitor('pg32ucwm_lx_lower_on'),
-  asusPg32ucwmLxLowerCode: deskSpacingLxMonitor('pg32ucwm_lx_lower_code'),
   asusPg27ucwmLxStraightOff: deskSpacingLxMonitor('pg27ucwm_lx_straight_off'),
   asusPg27ucwmLxStraightOn: deskSpacingLxMonitor('pg27ucwm_lx_straight_on'),
   asusPg27ucwmLxStraightCode: deskSpacingLxMonitor('pg27ucwm_lx_straight_code'),
-  asusPg27ucwmLxGamingOff: deskSpacingLxMonitor('pg27ucwm_lx_gaming_off'),
-  asusPg27ucwmLxGamingOn: deskSpacingLxMonitor('pg27ucwm_lx_gaming_on'),
-  asusPg27ucwmLxGamingCode: deskSpacingLxMonitor('pg27ucwm_lx_gaming_code'),
-  asusPg27ucwmLxPortraitStraightOff: deskSpacingLxMonitor(
-    'pg27ucwm_lx_portrait_straight_off',
-  ),
-  asusPg27ucwmLxPortraitStraightOn: deskSpacingLxMonitor(
-    'pg27ucwm_lx_portrait_straight_on',
-  ),
-  asusPg27ucwmLxPortraitStraightCode: deskSpacingLxMonitor(
-    'pg27ucwm_lx_portrait_straight_code',
-  ),
   asusPg27ucwmLxPortraitTiltedOff: deskSpacingLxMonitor(
     'pg27ucwm_lx_portrait_tilted_off',
   ),

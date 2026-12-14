@@ -2,7 +2,7 @@
   {
     "file": "dual_32_27_portrait.glb",
     "extractionObstructions": [],
-    "bytes": 1816504,
+    "bytes": 1826196,
     "triangles": 37320,
     "dimensions_mm": [
       1076.567,
@@ -20,18 +20,26 @@
       277.267
     ],
     "images": 2,
-    "primitives": 100,
+    "primitives": 116,
     "errors": 0,
     "warnings": 0,
     "unmaskedSamples": {},
     "contacts": [
       [
-        "VESA 100 | centre",
+        "Carriage | centre",
         "Crossbar"
+      ],
+      [
+        "Pin | centre",
+        "Carriage | centre"
       ],
       [
         "VESA 100 | centre",
         "XG32UCWMG enclosure"
+      ],
+      [
+        "VESA 100 | centre",
+        "Pin | centre"
       ],
       [
         "Dock | open saddle",
@@ -106,12 +114,20 @@
         "Collar R"
       ],
       [
-        "VESA 100 | R",
+        "Carriage | R",
         "Wing R"
+      ],
+      [
+        "Pin | R",
+        "Carriage | R"
       ],
       [
         "VESA 100 | R",
         "XG27AQWMG enclosure R"
+      ],
+      [
+        "VESA 100 | R",
+        "Pin | R"
       ],
       [
         "Vertical cradle R",
@@ -158,7 +174,7 @@
   {
     "file": "tie_fighter_32_27_15deg.glb",
     "extractionObstructions": [],
-    "bytes": 2143116,
+    "bytes": 2157864,
     "triangles": 49978,
     "dimensions_mm": [
       1438.854,
@@ -176,18 +192,26 @@
       277.267
     ],
     "images": 3,
-    "primitives": 124,
+    "primitives": 148,
     "errors": 0,
     "warnings": 0,
     "unmaskedSamples": {},
     "contacts": [
       [
-        "VESA 100 | centre",
+        "Carriage | centre",
         "Crossbar"
+      ],
+      [
+        "Pin | centre",
+        "Carriage | centre"
       ],
       [
         "VESA 100 | centre",
         "XG32UCWMG enclosure"
+      ],
+      [
+        "VESA 100 | centre",
+        "Pin | centre"
       ],
       [
         "Dock | open saddle",
@@ -234,12 +258,20 @@
         "Collar L"
       ],
       [
-        "VESA 100 | L",
+        "Carriage | L",
         "Wing L"
+      ],
+      [
+        "Pin | L",
+        "Carriage | L"
       ],
       [
         "VESA 100 | L",
         "XG27AQWMG enclosure L"
+      ],
+      [
+        "VESA 100 | L",
+        "Pin | L"
       ],
       [
         "Vertical cradle L",
@@ -314,12 +346,20 @@
         "Collar R"
       ],
       [
-        "VESA 100 | R",
+        "Carriage | R",
         "Wing R"
+      ],
+      [
+        "Pin | R",
+        "Carriage | R"
       ],
       [
         "VESA 100 | R",
         "XG27AQWMG enclosure R"
+      ],
+      [
+        "VESA 100 | R",
+        "Pin | R"
       ],
       [
         "Vertical cradle R",
@@ -366,7 +406,7 @@
   {
     "file": "tie_fighter_32_27_25deg.glb",
     "extractionObstructions": [],
-    "bytes": 2143112,
+    "bytes": 2157872,
     "triangles": 49978,
     "dimensions_mm": [
       1400.565,
@@ -384,18 +424,26 @@
       337.635
     ],
     "images": 3,
-    "primitives": 124,
+    "primitives": 148,
     "errors": 0,
     "warnings": 0,
     "unmaskedSamples": {},
     "contacts": [
       [
-        "VESA 100 | centre",
+        "Carriage | centre",
         "Crossbar"
+      ],
+      [
+        "Pin | centre",
+        "Carriage | centre"
       ],
       [
         "VESA 100 | centre",
         "XG32UCWMG enclosure"
+      ],
+      [
+        "VESA 100 | centre",
+        "Pin | centre"
       ],
       [
         "Dock | open saddle",
@@ -442,12 +490,20 @@
         "Collar L"
       ],
       [
-        "VESA 100 | L",
+        "Carriage | L",
         "Wing L"
+      ],
+      [
+        "Pin | L",
+        "Carriage | L"
       ],
       [
         "VESA 100 | L",
         "XG27AQWMG enclosure L"
+      ],
+      [
+        "VESA 100 | L",
+        "Pin | L"
       ],
       [
         "Vertical cradle L",
@@ -522,12 +578,20 @@
         "Collar R"
       ],
       [
-        "VESA 100 | R",
+        "Carriage | R",
         "Wing R"
+      ],
+      [
+        "Pin | R",
+        "Carriage | R"
       ],
       [
         "VESA 100 | R",
         "XG27AQWMG enclosure R"
+      ],
+      [
+        "VESA 100 | R",
+        "Pin | R"
       ],
       [
         "Vertical cradle R",
@@ -574,7 +638,7 @@
   {
     "file": "tie_fighter_32_27_bottom_aligned.glb",
     "extractionObstructions": [],
-    "bytes": 2163000,
+    "bytes": 2177748,
     "triangles": 50702,
     "dimensions_mm": [
       1438.854,
@@ -592,18 +656,26 @@
       277.267
     ],
     "images": 3,
-    "primitives": 124,
+    "primitives": 148,
     "errors": 0,
     "warnings": 0,
     "unmaskedSamples": {},
     "contacts": [
       [
-        "VESA 100 | centre",
+        "Carriage | centre",
         "Crossbar"
+      ],
+      [
+        "Pin | centre",
+        "Carriage | centre"
       ],
       [
         "VESA 100 | centre",
         "XG32UCWMG enclosure"
+      ],
+      [
+        "VESA 100 | centre",
+        "Pin | centre"
       ],
       [
         "Dock | open saddle",
@@ -650,12 +722,20 @@
         "Collar L"
       ],
       [
-        "VESA 100 | L",
+        "Carriage | L",
         "Wing L"
+      ],
+      [
+        "Pin | L",
+        "Carriage | L"
       ],
       [
         "VESA 100 | L",
         "XG27AQWMG enclosure L"
+      ],
+      [
+        "VESA 100 | L",
+        "Pin | L"
       ],
       [
         "Vertical cradle L",
@@ -730,12 +810,20 @@
         "Collar R"
       ],
       [
-        "VESA 100 | R",
+        "Carriage | R",
         "Wing R"
+      ],
+      [
+        "Pin | R",
+        "Carriage | R"
       ],
       [
         "VESA 100 | R",
         "XG27AQWMG enclosure R"
+      ],
+      [
+        "VESA 100 | R",
+        "Pin | R"
       ],
       [
         "Vertical cradle R",
@@ -782,7 +870,7 @@
   {
     "file": "tie_fighter_32_27_screens_off.glb",
     "extractionObstructions": [],
-    "bytes": 1775216,
+    "bytes": 1789964,
     "triangles": 49978,
     "dimensions_mm": [
       1438.854,
@@ -800,18 +888,26 @@
       277.267
     ],
     "images": 0,
-    "primitives": 124,
+    "primitives": 148,
     "errors": 0,
     "warnings": 0,
     "unmaskedSamples": {},
     "contacts": [
       [
-        "VESA 100 | centre",
+        "Carriage | centre",
         "Crossbar"
+      ],
+      [
+        "Pin | centre",
+        "Carriage | centre"
       ],
       [
         "VESA 100 | centre",
         "XG32UCWMG enclosure"
+      ],
+      [
+        "VESA 100 | centre",
+        "Pin | centre"
       ],
       [
         "Dock | open saddle",
@@ -858,12 +954,20 @@
         "Collar L"
       ],
       [
-        "VESA 100 | L",
+        "Carriage | L",
         "Wing L"
+      ],
+      [
+        "Pin | L",
+        "Carriage | L"
       ],
       [
         "VESA 100 | L",
         "XG27AQWMG enclosure L"
+      ],
+      [
+        "VESA 100 | L",
+        "Pin | L"
       ],
       [
         "Vertical cradle L",
@@ -938,12 +1042,20 @@
         "Collar R"
       ],
       [
-        "VESA 100 | R",
+        "Carriage | R",
         "Wing R"
+      ],
+      [
+        "Pin | R",
+        "Carriage | R"
       ],
       [
         "VESA 100 | R",
         "XG27AQWMG enclosure R"
+      ],
+      [
+        "VESA 100 | R",
+        "Pin | R"
       ],
       [
         "Vertical cradle R",

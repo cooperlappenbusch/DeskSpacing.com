@@ -53,3 +53,41 @@ export function decodePose(field) {
     invalid();
   }
 }
+
+// The retired LX exports share the neutral model's clamp origin and scale.
+// Gaming alone accepted adjustments, relative to a baked -12 degree tilt.
+const retiredLX = new Map();
+for (const finish of ['Off', 'On', 'Code']) {
+  const small = 'asusPg27ucwmLxStraight' + finish;
+  const large = {
+    Off: 'asusPG32UCWMLXPro',
+    On: 'asusPg32ucwmLxStraightOn',
+    Code: 'asusPG32UCWMLXProCode',
+  }[finish];
+  retiredLX.set('asusPg27ucwmLxGaming' + finish, { product: small, tilt: -12 });
+  retiredLX.set('asusPg32ucwmLxGaming' + finish, { product: large, tilt: -12 });
+  retiredLX.set('asusPg27ucwmLxPortraitStraight' + finish, {
+    product: small,
+    roll: 90,
+  });
+  retiredLX.set('asusPg32ucwmLxLower' + finish, {
+    product: large,
+    height: -40,
+  });
+}
+
+export function migrateModel(record) {
+  const replacement = retiredLX.get(record?.product);
+  if (!replacement) return record;
+  const { product, ...joints } = replacement;
+  let pose = { locked: false, joints, mounts: {} };
+  if (record.pose !== undefined) {
+    const saved = record.pose;
+    if (!joints.tilt || !dictionary(saved) || !dictionary(saved.joints))
+      invalid();
+    const tilt = Object.hasOwn(saved.joints, 'tilt') ? saved.joints.tilt : 0;
+    if (!Number.isFinite(tilt)) invalid();
+    pose = { ...saved, joints: { ...saved.joints, tilt: tilt + joints.tilt } };
+  }
+  return { ...record, product, pose };
+}

@@ -73,12 +73,14 @@ another. The badge marks its pivot. Sliders and numeric inputs show offsets
 from the authored pose. Resetting adjustments keeps attached panels in place.
 A duplicate starts at the same position with independent joints and mounts.
 
-| Supported asset                                                                  | Shared motion                                    | Per monitor                                                                                        |
-| -------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| ASUS PG27UCWM and PG32UCWM on LX, straight and gaming, all three screen finishes | Single pole collar and arm swing                 | Tilt and rotation about the plate                                                                  |
-| Combined Ergotron HX Dual setups listed below                                    | Shoulder, elbow, lift and crossbar swivel        | Wing angle, rail offset, tilt and portrait rotation                                                |
-| Standalone Ergotron HX Dual Crossbar                                             | Same HX linkage                                  | Same head controls plus two replaceable VESA 100 sockets                                           |
-| HFTEK MP230C-N triple                                                            | Both post collars and the crossbar move together | Fine height, swivel, tilt and rotation on all three heads. Wing angle and rail travel on the sides |
+| Supported asset                                                         | Shared motion                                    | Per monitor                                                                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| ASUS PG27UCWM and PG32UCWM on LX, adjustable, all three screen finishes | Single pole collar and arm swing                 | Tilt and rotation about the plate                                                                  |
+| Combined Ergotron HX Dual setups listed below                           | Shoulder, elbow, lift and crossbar swivel        | Wing angle, rail offset, tilt and portrait rotation                                                |
+| Standalone Ergotron HX Dual Crossbar                                    | Same HX linkage                                  | Same head controls plus two replaceable VESA 100 sockets                                           |
+| HFTEK single clamp, 10° and 20°                                         | Collar and crossbar height                       | Tilt, swivel and rotation on all heads. The two sides can swing and slide inward                   |
+| HFTEK MP230C-N triple                                                   | Both post collars and the crossbar move together | Fine height, swivel, tilt and rotation on all three heads. Wing angle and rail travel on the sides |
+| HFTEK TIE Fighter, all four triples and the dual                        | Crossbar, collars and dock rise together         | All heads slide, swivel, tilt, rotate and adjust height. Each wing carries its laptop              |
 
 Supported combined HX setups include the dual ASUS PG32UCWM (off and macOS),
 PG32UCWM with a portrait LG 27GM950B, dual LG 27GM950B (flat and folded
@@ -94,14 +96,52 @@ Undo restores the loose panel at its previous position. Choose **Remove
 monitor** to empty a socket. Combined exports have integral displays. Their
 screens can be adjusted but cannot be exchanged.
 
+**LX consolidation and old setups.** Use the adjustable LX with the same
+screen finish (Off, On or Code). Reset returns to the neutral landscape pose.
+Links, tab reloads and local projects migrate on read. New saves use the
+canonical ID and the existing arm1 field. The clamp transform is identical.
+
+| Retired ID stem (append finish)  | Replacement by finish (Off, On, Code)                                    | Adjustment                         |
+| -------------------------------- | ------------------------------------------------------------------------ | ---------------------------------- |
+| `asusPg27ucwmLxGaming`           | `asusPg27ucwmLxStraight` + finish                                        | Saved tilt minus 12°, default −12° |
+| `asusPg32ucwmLxGaming`           | `asusPG32UCWMLXPro`, `asusPg32ucwmLxStraightOn`, `asusPG32UCWMLXProCode` | Saved tilt minus 12°, default −12° |
+| `asusPg27ucwmLxPortraitStraight` | `asusPg27ucwmLxStraight` + finish                                        | Rotation +90°                      |
+| `asusPg32ucwmLxLower`            | Same three 32-inch IDs as gaming                                         | Collar −40 mm                      |
+
+The audit counted all GLBs under `public/models`, including optimized copies.
+The working tree went from 246 files (924,633,660 bytes) to 234 (915,334,276
+bytes). Product records went from 234 to 222 across the same 85 cards.
+The loader requests models on demand and shares instances by URL. No preload
+change or runtime benchmark was needed.
+
+Comparing transformed mesh bounds in the clamp frame gave under 0.001 mm
+active-screen deviation for gaming and lower, and under 0.16 mm for upright
+portrait. The old gaming head cover stayed fixed and the portrait export
+scaled the enclosure differently. Expect up to 4.71 mm of local trim variation.
+The tilted portrait set remains static. Its hub pivots differently and the
+off/code screen is skewed. At +90° roll and −12° tilt, active-screen bounds
+differ by 3.43 mm (on) or 12.14 mm (off/code).
+
+The dual LG 27-inch inward and folded exports angle the panels on straight
+rails. HX wing controls rotate the rails too, and there is no independent
+head yaw. Keep distinct mounts, panel sizes, screen artwork and standalone products.
+
+**Other static arm exports.** The toed-in dual LG 27GM950B lacks the
+reviewed head frames. The mixed ASUS PG32UCWM/XG32UCWMG and dual Dell
+U3225QE use baked crossbar and plate locations with no matching pivot map.
+The Alienware AW3926QW, LG 39GX950B and Samsung Neo G9 57-inch HX Left
+models use a different single-head VHD linkage. The LG 32U990A-S HX Single
+has anonymous geometry slots. None has a verified joint definition. The
+tilted portrait LX issue is described above.
+
 **Travel and fit.** Manufacturer references are the
 [LX data sheet](https://media.ergotron.com/reserved/resources/05-056-ea-orig.pdf#page=2),
 [HX Dual data sheet](https://media.ergotron.com/reserved/resources/05-hxarms-ea-orig.pdf#page=3),
-[HX motion and elevation drawings](https://media.ergotron.com/reserved/resources/dim-hxtopcclamp-orig.pdf)
-and [HFTEK MP230C-N specifications](https://hftek.com/shop/monitorhalterung/tischhalterung/mp-series/hftek-monitorhalterung-fuer-3-bildschirme-mp230c-n/).
+[HX motion and elevation drawings](https://media.ergotron.com/reserved/resources/dim-hxtopcclamp-orig.pdf),
+[HFTEK MP230C-N](https://hftek.com/shop/monitorhalterung/tischhalterung/mp-series/hftek-monitorhalterung-fuer-3-bildschirme-mp230c-n/)
+and [HFTEK MP230C-XXL](https://hftek.com/shop/monitorhalterung/tischhalterung/mp-series/hftek-monitorhalterung-fuer-3-bildschirme-mp230c-xxl/).
 
-- LX uses 70° up and 5° down, accounting for 12° of existing tilt on gaming
-  exports. Its collar range comes from the available pole in the GLB. The
+- LX uses 70° up and 5° down. Its collar range comes from the available pole in the GLB. The
   model supports a rigid swing about that pole.
 - HX uses 180° shoulder travel, 360° elbow travel, 180° crossbar travel,
   40° inward and 90° outward wing travel and 70° up / 5° down tilt. Rotation
@@ -110,16 +150,28 @@ and [HFTEK MP230C-N specifications](https://hftek.com/shop/monitorhalterung/tisc
   conservative lift angles of −30° to +26° for the modeled linkage. There is
   no independent vertical translation on this crossbar.
 - HFTEK specifies 20 mm of fine height, ±15° head swivel and tilt, 360°
-  rotation and 45° arm swing. The existing model starts with 20° wings and
-  portrait side screens. Its **32-inch center exceeds the published 27-inch
-  maximum**. Treat this arrangement as a layout study.
+  rotation and 45° arm swing for the MP230C-N and MP230C-XXL. The MP230C-N
+  starts with 20° wings and portrait side screens. Its **32-inch center
+  exceeds the published 27-inch maximum**. Treat it as a layout study.
+- The two unnamed single-clamp stands use the same angular envelope as a
+  provisional limit. Their panel labels give the toe angle. The rails start
+  near 8.38° and 14.9° and swing around vertical elbow pins. Both carriages
+  start at the outer tips. The 225 mm inward stop leaves space at each elbow.
+  The collar moves −90 to +21 mm. The fixed center neck and lack of separate
+  vertical head sliders rule out center travel and independent fine height.
+- The [TIE Fighter pack](tie-fighter/README.md) uses custom MP230C-XXL
+  geometry. No standalone HFTEK or separately identified MP230C-90N is
+  present. The 15° on/off pair shares the same rig. The 25° export has
+  different head reach and the bottom-aligned export has a fixed drop plate.
+  The dual has one wing and a shorter post. Keep the workstation variants
+  distinct. Their devices follow the supporting rails.
 
 The pivot locations, alignment of stops with authored angles, rail travel,
 HFTEK shared height and allocation of fine height around the rest pose are
 provisional reconstructions from the assets. The editor checks individual
 joint ranges. Check screen, desk, cable and wall clearances manually. It does
 not simulate collisions, cable routing or load capacity. Pre-modeled cable
-runs on the combined HX setups appear only at rest.
+runs on the combined HX and TIE Fighter setups appear only at rest.
 
 **Adding an assembly.** Use the product registry in
 `src/catalog/articulations.js`. It keeps these existing binaries and their
@@ -149,8 +201,7 @@ origins intact. The implementation uses the following contract.
    Add a real-asset test for the default pose, contact after rotation and
    movement, limits, restoration and reset. Recheck all slot mappings after
    re-export. Flattened parts need a new authored export. Unlisted variants
-   (including the angled-inward LG pair, single-clamp HFTEK setups, lower and
-   portrait LX presets), imported models and legacy entries remain static.
+   (including the angled-inward LG pair and tilted portrait LX exports), imported models and legacy entries remain static.
    The current set has no verified independent dual-arm linkage.
 
 The live Three.js joints are authoritative. History retains panel instances

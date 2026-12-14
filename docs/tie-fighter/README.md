@@ -6,11 +6,11 @@ The five assemblies are available in the Multi-Monitor Setups catalog. Each GLB 
 
 | GLB | Width × height × depth (mm) | Triangles | Bytes | Embedded images |
 | --- | --- | ---: | ---: | ---: |
-| [15°](../../public/models/monitors/setups/tie_fighter_32_27_15deg.glb) | 1438.85 × 850.61 × 421.83 | 49,978 | 2,143,116 | 3 |
-| [25°](../../public/models/monitors/setups/tie_fighter_32_27_25deg.glb) | 1400.57 × 850.61 × 458.55 | 49,978 | 2,143,112 | 3 |
-| [Bottom aligned · 15°](../../public/models/monitors/setups/tie_fighter_32_27_bottom_aligned.glb) | 1438.85 × 850.61 × 421.83 | 50,702 | 2,163,000 | 3 |
-| [Dual · right 15°](../../public/models/monitors/setups/dual_32_27_portrait.glb) | 1076.57 × 850.61 × 421.83 | 37,320 | 1,816,504 | 2 |
-| [Screens off · 15°](../../public/models/monitors/setups/tie_fighter_32_27_screens_off.glb) | 1438.85 × 850.61 × 421.83 | 49,978 | 1,775,216 | 0 |
+| [15°](../../public/models/monitors/setups/tie_fighter_32_27_15deg.glb) | 1438.85 × 850.61 × 421.83 | 49,978 | 2,157,864 | 3 |
+| [25°](../../public/models/monitors/setups/tie_fighter_32_27_25deg.glb) | 1400.57 × 850.61 × 458.55 | 49,978 | 2,157,872 | 3 |
+| [Bottom aligned · 15°](../../public/models/monitors/setups/tie_fighter_32_27_bottom_aligned.glb) | 1438.85 × 850.61 × 421.83 | 50,702 | 2,177,748 | 3 |
+| [Dual · right 15°](../../public/models/monitors/setups/dual_32_27_portrait.glb) | 1076.57 × 850.61 × 421.83 | 37,320 | 1,826,196 | 2 |
+| [Screens off · 15°](../../public/models/monitors/setups/tie_fighter_32_27_screens_off.glb) | 1438.85 × 850.61 × 421.83 | 49,978 | 1,789,964 | 0 |
 
 Counts include repeated meshes at every placement. Bounds are measured over transformed vertices including the badge tabs, cable loops and lower clamp handles. One unit is one metre. +Y is up, +Z faces the seated user, +X is on their right. The origin lies midway between the two pole axes on the upper surface of the desk. A 30 mm top is assumed, with its back edge 35 mm behind the origin. Allow for the hardware projecting behind that edge.
 
@@ -26,7 +26,11 @@ Counts include repeated meshes at every placement. Bounds are measured over tran
 
 ## Mechanical scope
 
-This is a static visualization. The outer envelope, joints, cradles and support paths are modelled for layout review. The head carriers, short rail sections, clamp internals, cable clips, laptop and dock mounts and the extra centre drop are custom representations. No manufacturer drawing was available to establish those exact interfaces. HFTEK lists 20 mm of head height adjustment, less than the required drop. Its prose and tabulated load figures also disagree. No stock fit, fastener engagement, load capacity, ventilation performance or structural safety has been established. Closely spaced adjacent displays must be moved apart before a large rotation. Do not use the GLB as a fabrication drawing.
+In the planner, lock the base to select a display or the shared crossbar. The crossbar carries the dock and both collars. Each wing swings from 0° to 45° with its laptop. Each head slides along its own rail, trims height by ±10 mm, swivels and tilts by ±15°, and rotates by ±180°. The bottom-aligned center retains its separate drop adapter. Baked cables disappear when a joint moves and return at the authored pose. Importing the GLB directly gives a static assembly.
+
+The modeled 38 mm collar half-height and shorter dual post limit upward travel to 255 mm on triples and 85 mm on the dual. A 70 mm downward allowance keeps the collars above the cable clips. The 64 mm carriages stay between the extrusion ends. The central rails measure 870 mm on triples and 480 mm on the dual. The wing rails run from 15 to 237 mm from their pins, with the carriage centers initially about 123.6 mm (15°) or 151.2 mm (25°) out. These are layout limits.
+
+The outer envelope, joints, cradles and support paths are modelled for layout review. The head carriers, short rail sections, clamp internals, cable clips, laptop and dock mounts and the extra centre drop are custom representations. No manufacturer drawing was available to establish those exact interfaces. HFTEK lists 20 mm of head height adjustment, less than the required drop. Its prose and tabulated load figures also disagree. No stock fit, fastener engagement, load capacity, ventilation performance or structural safety has been established. Closely spaced adjacent displays must be moved apart before a large rotation. Do not use the GLB as a fabrication drawing.
 
 ## Verification
 

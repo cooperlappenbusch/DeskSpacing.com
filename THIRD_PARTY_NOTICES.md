@@ -323,6 +323,11 @@ Dimension reference: https://support.apple.com/en-au/122211.
   preview uses its GLB filename stem under `public/images/Model thumbnails/`.
 - The PG32UCWM straight-pose screen-off and code models replace the two older
   LX Pro assets under their existing product IDs for saved setups.
+- Consolidation retained the PG27UCWM straight and PG32UCWM v4 GLBs for
+  all three finishes. Their existing four rear trim nodes were grouped under
+  the first root without changing mesh or image buffers. The gaming, lower
+  and upright portrait variants and their previews were retired. The same
+  unverified rights status applies to the retained files.
 
 ## December 13 tabletop, drawer and monitor batch
 
@@ -342,7 +347,9 @@ Dimension reference: https://support.apple.com/en-au/122211.
   wallpapers and the supplied Blender renders were generated locally. The
   catalog thumbnails use the supplied three-quarter renders. No manufacturer
   CAD, photos or wallpaper files are included. The [source pack notes](docs/tie-fighter/README.md)
-  list the dimensional references.
+  list the dimensional references. The articulation export separates the
+  generated carriages, pins and plates and regroups the existing cable runs.
+  It retains the original materials, wallpapers and catalog identifiers.
 - ASUS, ROG, Apple, HFTEK and CalDigit names, design details and stylized
   marks identify the reference products. No trademark permission, third-party
   design license or endorsement has been verified.

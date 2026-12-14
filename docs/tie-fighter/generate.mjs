@@ -548,7 +548,19 @@ function knuckle(n, s) {
   cyl(n, 'dark', [-s * 25, -11, -48], 8, 10, 'x');
   box(n, 'dark', [-s * 31, -29, -48], [7, 45, 11], 3, 0.8, [0, 0, -s * 0.2]);
 }
-function vesa(n, reach, drop) {
+// Bake moving parts in the tabletop frame used by the planner. Keep the
+// authored local frames of rigid subtrees (including laptop cradles).
+function reparent(node, parent) {
+  const local = new T.Matrix4()
+    .fromArray(parent.getWorldMatrix())
+    .invert()
+    .multiply(new T.Matrix4().fromArray(node.getWorldMatrix()));
+  parent.addChild(node);
+  return node.setMatrix(local.toArray());
+}
+
+function vesa(rail, label, offset, reach, drop) {
+  const n = reparent(group(rail, 'Carriage | ' + label, [offset, 0, 0]), root);
   // Local Z starts on the extrusion centre line. The final plate meets the seats.
   box(n, 'dark', [0, 0, 18], [64, 75, 6], 4, 1);
   for (const j of pair) {
@@ -569,11 +581,14 @@ function vesa(n, reach, drop) {
   }
   const from = drop ? 37 : 21,
     axis = (from + back - 10) / 2;
-  box(n, 'steel', [0, -drop, axis], [31, 34, back - 10 - from], 4, 1.4);
-  cyl(n, 'edge', [0, -drop, axis], 16, 44, 'x', 24);
-  for (const j of pair) cyl(n, 'hinge', [j * 24, -drop, axis], 7, 4, 'x', 6);
-  cyl(n, 'dark', [0, -drop, back - 6], 32, 12, 'z', 32);
-  cyl(n, 'edge', [0, -drop, back - 2], 36, 4, 'z', 36);
+  // The pin origin supplies both head axes, even on the dropped centre.
+  const pin = reparent(group(n, 'Pin | ' + label, [0, -drop, axis]), root);
+  box(pin, 'steel', [0, 0, 0], [31, 34, back - 10 - from], 4, 1.4);
+  cyl(pin, 'edge', [0, 0, 0], 16, 44, 'x', 24);
+  for (const j of pair) cyl(pin, 'hinge', [j * 24, 0, 0], 7, 4, 'x', 6);
+  const plate = reparent(group(n, 'VESA 100 | ' + label), root);
+  cyl(plate, 'dark', [0, -drop, back - 6], 32, 12, 'z', 32);
+  cyl(plate, 'edge', [0, -drop, back - 2], 36, 4, 'z', 36);
   const pts = [];
   for (let i = 0; i < 4; i++)
     for (const [x, y] of [
@@ -587,12 +602,12 @@ function vesa(n, reach, drop) {
       const a = (i * PI) / 2;
       pts.push([x * cos(a) - y * sin(a), x * sin(a) + y * cos(a) - drop]);
     }
-  stamp(n, 'steel', pts, back, 4);
+  stamp(plate, 'steel', pts, back, 4);
   for (const i of pair)
     for (const j of pair) {
-      bolt(n, i * 50, j * 50 - drop, back, -1, 3.8);
+      bolt(plate, i * 50, j * 50 - drop, back, -1, 3.8);
       cyl(
-        n,
+        plate,
         'vent',
         [i * 37.5, j * 37.5 - drop, back - 0.16],
         2.65,
@@ -753,6 +768,7 @@ function laptop(wing, s, theta) {
     'cable',
     19,
   );
+  return usb;
 }
 function dock(parent, dx) {
   // 155 across X, 47 high, 127.9 deep. IO ends at +/- X.
@@ -846,6 +862,7 @@ function dock(parent, dx) {
       2.5,
     );
   }
+  return c;
 }
 function harness(n, s, pole, inner) {
   // Sleeves stay behind both posts and pass around the back of a 30 mm top.
@@ -922,18 +939,15 @@ async function build([name, degrees, mode]) {
         .setRoughnessFactor(0.175);
     }
   const rig = group(root, 'Mount | ' + (dual ? 'double' : 'triple'));
-  const beam = group(rig, 'Crossbar', [0, railY, hingeZ]);
+  const beam = group(root, 'Crossbar', [0, railY, hingeZ]);
   rail(beam, 0, pole * 2 - 30);
   const centre = group(root, 'Centre | XG32UCWMG', [mid, railY - drop, Z]);
   monitor(centre, wide, 0, null, off);
-  vesa(
-    group(beam, 'VESA 100 | centre', [mid, 0, 0]),
-    Z - hingeZ - wide.d,
-    drop,
-  );
+  vesa(beam, 'centre', mid, Z - hingeZ - wide.d, drop);
   const hub = group(root, 'Dock system', [0, railY, 0]);
-  dock(hub, 0);
+  // Keep the baked cable runs together so the planner can hide them in motion.
   const wiring = group(root, 'Cable management', [0, railY, 0]);
+  reparent(dock(hub, 0), wiring);
   const cp = group(wiring, 'Centre display lead');
   const xx = mid + (dual ? 1 : -1) * 0.62 * (wide.w * 0.36 - 18),
     yy = -(wide.h * 0.406 - 22) + 44 - drop;
@@ -965,7 +979,7 @@ async function build([name, degrees, mode]) {
     harness(wiring, s, pole, pole - 157);
     if (dual && s < 0) continue;
     const a = -s * theta;
-    const side = group(beam, 'Wing ' + label, [s * pole, 0, 0], a);
+    const side = group(root, 'Wing ' + label, [s * pole, railY, hingeZ], a);
     rail(side, (s * (wingLen + 15)) / 2, wingLen - 15);
     box(side, 'dark', [s * (wingLen + 3), 0, 0], [6, 50, 31], 2, 1);
     // Project the requested panel edge onto the local rail and head axes.
@@ -980,8 +994,8 @@ async function build([name, degrees, mode]) {
       a,
     );
     caseNode = monitor(screen, small, s, caseNode, off);
-    vesa(group(side, 'VESA 100 | ' + label, [u, 0, 0]), normal - small.d, 0);
-    laptop(side, s, theta);
+    vesa(side, label, u, normal - small.d, 0);
+    reparent(laptop(side, s, theta), wiring);
     const c = group(side, 'Portrait display lead ' + label);
     const px = u + s * (small.h * 0.406 - 22 - 44),
       py = -(small.w * 0.36 - 18) * 0.62,
@@ -1001,6 +1015,7 @@ async function build([name, degrees, mode]) {
       2.4,
     );
     box(c, 'dark', [s * 79, -35, 21], [9, 24, 17], 2, 1);
+    reparent(c, wiring);
   }
   bake();
   for (const m of Object.values(mats))

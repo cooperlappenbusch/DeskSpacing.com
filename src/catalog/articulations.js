@@ -48,60 +48,56 @@ function slide(id, label, parent, component, axis, min, max, members) {
   };
 }
 
-// LX straight and gaming exports share a pole and head. Keep the extra scene roots
-// excluded, as in the catalog loader. Collar stops come from pole geometry.
-function single(backTilt) {
-  return {
-    count: 54,
-    landmarks: {
-      5: 'Ergotron VESA 100 plate',
-      29: 'LX 200 mm pole',
-      43: 'LX head hinge cap -1',
-      48: 'VESA rotation hub',
-      54: 'OLED active image',
-    },
-    components: { screen: 'Monitor' },
-    joints: [
-      slide('height', 'Collar height', null, 'screen', y, -132, 15, [31, 32]),
-      hinge(
-        'swing',
-        'Arm swing',
-        'height',
-        'screen',
-        y,
-        [-0.172, 0.24, -0.246],
-        -180,
-        180,
-        span(33, 46),
-      ),
-      hinge(
-        'tilt',
-        'Tilt',
-        'swing',
-        'screen',
-        x,
-        [0, 0.4147, -0.16],
-        -70 + backTilt,
-        5 + backTilt,
-        [47, 48],
-      ),
-      hinge(
-        'roll',
-        'Rotation',
-        'tilt',
-        'screen',
-        z,
-        [0, 0.4147, 0.0476],
-        -180,
-        180,
-        [...span(1, 20), ...span(49, 54)],
-        5,
-      ),
-    ],
-  };
-}
-const lx = single(0),
-  gaming = single(12);
+// The four rear details now follow the screen under the same first root.
+const lx = {
+  count: 58,
+  landmarks: {
+    5: 'Ergotron VESA 100 plate',
+    29: 'LX 200 mm pole',
+    43: 'LX head hinge cap -1',
+    48: 'VESA rotation hub',
+    54: 'OLED active image',
+    58: 'Rear OSD joystick',
+  },
+  components: { screen: 'Monitor' },
+  joints: [
+    slide('height', 'Collar height', null, 'screen', y, -132, 15, [31, 32]),
+    hinge(
+      'swing',
+      'Arm swing',
+      'height',
+      'screen',
+      y,
+      [-0.172, 0.24, -0.246],
+      -180,
+      180,
+      span(33, 46),
+    ),
+    hinge(
+      'tilt',
+      'Tilt',
+      'swing',
+      'screen',
+      x,
+      [0, 0.4147, -0.16],
+      -70,
+      5,
+      [47, 48],
+    ),
+    hinge(
+      'roll',
+      'Rotation',
+      'tilt',
+      'screen',
+      z,
+      [0, 0.4147, 0.0476],
+      -180,
+      180,
+      [...span(1, 20), ...span(49, 58)],
+      5,
+    ),
+  ],
+};
 
 // HX exports share one linkage. Rail travel and stops are offsets from
 // each authored carriage position, wing angle and screen orientation.
@@ -428,6 +424,47 @@ const hx = {
 
 // The housing pivots about the spindle, then the head tilts about
 // the horizontal pin. Use the hub frame even for pre-rotated panels.
+function hftekHead(side, parent, frame, depth, pan, tilt, roll) {
+  return [
+    hinge(
+      side + 'Pan',
+      'Swivel',
+      parent,
+      side,
+      y,
+      [0, 0, depth],
+      -15,
+      15,
+      pan,
+      frame,
+    ),
+    hinge(
+      side + 'Tilt',
+      'Tilt',
+      side + 'Pan',
+      side,
+      x,
+      [0, 0, depth],
+      -15,
+      15,
+      tilt,
+      frame,
+    ),
+    hinge(
+      side + 'Roll',
+      'Rotation',
+      side + 'Tilt',
+      side,
+      z,
+      [0, 0, 0],
+      -180,
+      180,
+      roll,
+      frame,
+    ),
+  ];
+}
+
 function tripleHead(side, marker, hub, carriage, display, wing) {
   const sign = side === 'left' ? -1 : 1;
   const centre = !wing;
@@ -473,41 +510,14 @@ function tripleHead(side, marker, hub, carriage, display, wing) {
       centre ? 6.2 : 10,
       [...span(carriage + 2, carriage + 5), hub - 1],
     ),
-    hinge(
-      side + 'Pan',
-      'Swivel',
+    ...hftekHead(
+      side,
       side + 'Height',
-      side,
-      y,
-      [0, 0, -0.026],
-      -15,
-      15,
+      hub,
+      -0.026,
       [hub - 2],
-      hub,
-    ),
-    hinge(
-      side + 'Tilt',
-      'Tilt',
-      side + 'Pan',
-      side,
-      x,
-      [0, 0, -0.026],
-      -15,
-      15,
       [hub],
-      hub,
-    ),
-    hinge(
-      side + 'Roll',
-      'Rotation',
-      side + 'Tilt',
-      side,
-      z,
-      [0, 0, 0],
-      -180,
-      180,
       [marker, ...span(hub + 1, hub + 13), ...display],
-      hub,
     ),
   ];
 }
@@ -551,6 +561,214 @@ const triple = {
   ],
 };
 
+// The single-clamp exports have a fixed center neck. The outer carriages
+// start at the rail tips. Their rail axes differ from the display normals.
+function singleClamp(railAngle) {
+  function head(side, hub, marker, display, rail) {
+    const sign = side === 'left' ? -1 : 1;
+    const joints = [];
+    if (rail) {
+      joints.push(
+        hinge(
+          side + 'Wing',
+          'Wing angle',
+          'bar',
+          side,
+          // The elbow cylinder's local Z points up the post.
+          [0, 0, -sign],
+          [0, 0, 0],
+          -Math.floor(railAngle),
+          Math.floor(45 - railAngle),
+          [rail, rail + 3, rail + 4],
+          rail - 2,
+        ),
+        {
+          ...slide(
+            side + 'Slide',
+            'Slide inward',
+            side + 'Wing',
+            side,
+            [-1, 0, 0],
+            0,
+            225,
+            [rail + 1, rail + 2],
+          ),
+          frame: rail,
+        },
+      );
+    }
+    return [
+      ...joints,
+      ...hftekHead(
+        side,
+        rail ? side + 'Slide' : 'bar',
+        hub,
+        -0.026,
+        [hub + 1, hub + 2],
+        [hub],
+        [marker, ...span(hub - 13, hub - 1), ...display],
+      ),
+    ];
+  }
+  return {
+    count: 295,
+    fixedComponent: 'arm',
+    components: triple.components,
+    landmarks: {
+      86: 'CENTER / VESA_CENTER',
+      138: 'LEFT / VESA_CENTER',
+      190: 'RIGHT / VESA_CENTER',
+      223: 'Mount / locking collar',
+      239: 'Mount / CENTER rotation hub',
+      256: 'Mount / LEFT rotation hub',
+      262: 'Mount / LEFT outer rail',
+      280: 'Mount / RIGHT rotation hub',
+      286: 'Mount / RIGHT outer rail',
+      295: 'VESA_RIGHT',
+    },
+    joints: [
+      {
+        ...slide('bar', 'Crossbar height', null, 'arm', y, -90, 21, [
+          223,
+          224,
+          225,
+          242,
+          ...span(259, 261),
+          ...span(283, 285),
+        ]),
+        anchor: [0, 0.4138, 0.018],
+      },
+      ...head('left', 256, 294, span(88, 139), 262),
+      ...head('center', 239, 293, span(1, 87)),
+      ...head('right', 280, 295, span(140, 191), 286),
+    ],
+  };
+}
+
+// Workstation exports place each carriage, joint pin and plate immediately
+// after its display. The drop adapter, if present, stays on the carriage.
+function workstation(angle, dual = false) {
+  function head(side, display) {
+    const center = side === 'center';
+    const sign = side === 'left' ? -1 : 1;
+    const wing = display - 1;
+    const pin = display + 2;
+    const joints = [];
+    if (!center) {
+      joints.push(
+        hinge(
+          side + 'Wing',
+          'Wing angle',
+          'bar',
+          side,
+          [0, -sign, 0],
+          [0, 0, 0],
+          -angle,
+          45 - angle,
+          [wing],
+          wing,
+        ),
+      );
+    }
+    // Leave room for both halves of the 64 mm shoe between rail stops.
+    // The short wings start at 15 mm and the end caps start at 237 mm.
+    const wingStart = angle === 25 ? 151.2 : 123.6;
+    const beamHalf = dual ? 240 : 435;
+    const start = center ? (dual ? -195 : 0) : wingStart;
+    const min = Math.ceil((center ? -beamHalf : 15) + 32 - start);
+    const max = Math.floor((center ? beamHalf : 237) - 32 - start);
+    return [
+      ...joints,
+      {
+        ...slide(
+          side + 'Slide',
+          center ? 'Slide right' : 'Slide out',
+          center ? 'bar' : side + 'Wing',
+          side,
+          [sign, 0, 0],
+          min,
+          max,
+          [display + 1],
+        ),
+        frame: display + 1,
+      },
+      slide(
+        side + 'Height',
+        'Fine height',
+        side + 'Slide',
+        side,
+        y,
+        -10,
+        10,
+        [],
+      ),
+      ...hftekHead(
+        side,
+        side + 'Height',
+        pin,
+        0,
+        [pin],
+        [],
+        [display, display + 3],
+      ),
+    ];
+  }
+  const right = dual ? 9 : 14;
+  return {
+    count: dual ? 13 : 18,
+    fixedComponent: 'arm',
+    components: dual
+      ? {
+          center: 'Main monitor',
+          right: 'Right monitor',
+          arm: 'Shared crossbar',
+        }
+      : triple.components,
+    landmarks: {
+      1: dual ? 'Mount | double' : 'Mount | triple',
+      2: 'Crossbar',
+      3: 'Centre | XG32UCWMG',
+      4: 'Carriage | centre',
+      5: 'Pin | centre',
+      6: 'VESA 100 | centre',
+      7: 'Dock system',
+      8: 'Cable management',
+      ...(!dual && {
+        9: 'Wing L',
+        10: 'Portrait L | XG27AQWMG',
+        11: 'Carriage | L',
+        12: 'Pin | L',
+        13: 'VESA 100 | L',
+      }),
+      [right]: 'Wing R',
+      [right + 1]: 'Portrait R | XG27AQWMG',
+      [right + 2]: 'Carriage | R',
+      [right + 3]: 'Pin | R',
+      [right + 4]: 'VESA 100 | R',
+    },
+    restOnly: [8],
+    joints: [
+      {
+        ...slide(
+          'bar',
+          'Crossbar height',
+          null,
+          'arm',
+          y,
+          -70,
+          dual ? 85 : 255,
+          [2, 7],
+        ),
+        anchor: [0, 0.4, 0.048],
+      },
+      ...(!dual ? head('left', 10) : []),
+      ...head('center', 3),
+      ...head('right', right + 1),
+    ],
+  };
+}
+const workstation15 = workstation(15);
+
 export const assemblies = {
   dualASUSPG32UCWMOff: dual,
   dualASUSPG32UCWMMacOS: dual,
@@ -565,18 +783,19 @@ export const assemblies = {
   asusPG32UCWMLG27GM950BPortrait: mixed,
   ergotronHXDualCrossbar: hx,
   hftekTripleMP230CN: triple,
+  hftekTriple10Deg: singleClamp(8.38),
+  hftekTriple20Deg: singleClamp(14.9),
+  hftekTieFighter15Deg: workstation15,
+  hftekTieFighter25Deg: workstation(25),
+  hftekTieFighterBottomAligned: workstation15,
+  hftekTieFighterScreensOff: workstation15,
+  hftekDual32And27Portrait: workstation(15, true),
   asusPG32UCWMLXPro: lx,
   asusPg32ucwmLxStraightOn: lx,
   asusPG32UCWMLXProCode: lx,
   asusPg27ucwmLxStraightOff: lx,
   asusPg27ucwmLxStraightOn: lx,
   asusPg27ucwmLxStraightCode: lx,
-  asusPg27ucwmLxGamingOff: gaming,
-  asusPg27ucwmLxGamingOn: gaming,
-  asusPg27ucwmLxGamingCode: gaming,
-  asusPg32ucwmLxGamingOff: gaming,
-  asusPg32ucwmLxGamingOn: gaming,
-  asusPg32ucwmLxGamingCode: gaming,
 };
 
 // These authored marker frames face +Z, +Y up, with 100 mm hole spacing.

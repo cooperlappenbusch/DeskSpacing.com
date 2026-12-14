@@ -244,14 +244,19 @@ for (const file of (await readdir(folder)).filter((f) => f.endsWith('.glb'))) {
     assert(touch(a, b), file + ' missing contact ' + a + ' / ' + b);
   link('Dock | open saddle', 'Crossbar');
   link('Dock | open saddle', 'CalDigit TS5 Plus');
-  link('VESA 100 | centre', 'Crossbar');
+  function headLinks(label, rail) {
+    link(rail, 'Carriage | ' + label);
+    link('Carriage | ' + label, 'Pin | ' + label);
+    link('Pin | ' + label, 'VESA 100 | ' + label);
+  }
+  headLinks('centre', 'Crossbar');
   link('VESA 100 | centre', panels[0].name);
   for (const side of ['L', 'R']) {
     link('Collar ' + side, 'Crossbar');
     link('Collar ' + side, 'Pole ' + side + ' and C clamp');
     if (side === 'L' && dual) continue;
     link('Wing ' + side, 'Collar ' + side);
-    link('Wing ' + side, 'VESA 100 | ' + side);
+    headLinks(side, 'Wing ' + side);
     link('XG27AQWMG enclosure ' + side, 'VESA 100 | ' + side);
     link(
       'Vertical cradle ' + side,

@@ -1,4 +1,9 @@
-import { decodePose, encodePose, validatePose } from './poseCodec.js';
+import {
+  decodePose,
+  encodePose,
+  migrateModel,
+  validatePose,
+} from './poseCodec.js';
 import { validateTabletop } from '../catalog/tabletops.js';
 import { materialById } from '../catalog/materials.js';
 import { products, textures, deskOffsets } from '../catalog/products.js';
@@ -153,7 +158,7 @@ export function decodeSetup(input) {
         : {}),
     };
   });
-  return validateRecords(records);
+  return validateRecords(records.map(migrateModel));
 }
 
 export function encodeSetup(records, marker = '^') {
