@@ -118,17 +118,26 @@
                 <p id="selectionVariation" class="muted"></p>
                 <div id="selectionPreview" class="thumbnail-well"></div>
                 <p id="selectionInstance" class="instance-label"></p>
-                <section id="assemblyControls" class="inspector-section" aria-label="Monitor arm" hidden>
+                <section id="assemblyControls" class="inspector-section" aria-label="Assembly adjustments" hidden>
                     <h3 class="eyebrow" id="assemblyMode"></h3>
                     <button id="toggleBase" type="button"></button>
                     <div id="adjustments" hidden>
-                        <label for="assemblyComponent">Adjust component</label>
+                        <label id="componentLabel" for="assemblyComponent">Adjust component</label>
                         <select id="assemblyComponent"></select>
                         <div id="mountOptions" hidden>
                             <label for="mountPanel">Panel · VESA 100</label>
                             <select id="mountPanel"></select>
                         </div>
                         <div id="jointFields"></div>
+                        <div id="deskAttachments" hidden>
+                            <p id="surfaceHeight" class="muted"></p>
+                            <label for="deskTop">Tabletop</label>
+                            <select id="deskTop"></select>
+                            <details id="deskContents" class="control-details">
+                                <summary id="deskItemCount">Move with desk</summary>
+                                <div id="deskItems"></div>
+                            </details>
+                        </div>
                         <p class="muted" id="jointHint">Offsets from the original pose. Travel is approximate. Check clearance as you move.</p>
                         <div class="segmented-control">
                             <button id="resetComponent" type="button">Reset selected</button>

@@ -80,7 +80,11 @@ export function bindCatalogDiscovery({
   function filter() {
     const query = search.value.trim().toLowerCase();
     const lookingForArm = 'adjustable arm'.startsWith(query) || query === 'arm';
-    const adjustable = (id) => lookingForArm && Object.hasOwn(assemblies, id);
+    const adjustable = (id) =>
+      Object.hasOwn(assemblies, id) &&
+      (assemblies[id].frame
+        ? 'adjustable frame'.startsWith(query) || query === 'standing desk'
+        : lookingForArm);
     let count = 0;
     for (const [index, item] of items.entries()) {
       const card = cards[index];

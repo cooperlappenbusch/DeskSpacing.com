@@ -67,7 +67,8 @@ the adjustable arm hint under the selected option before adding it.
 The editor keeps one catalog object per assembly. In assembly mode the existing
 gizmo, snapping and placement tools move the root. **Lock base & adjust**
 detaches that gizmo and blocks root transforms, including desk replacement
-offsets. The clamp stays in world space even if you swap desks. Select a screen
+offsets. A loose locked clamp stays in world space when swapping static desks.
+A clamp attached to a standing desk follows its tabletop. Select a screen
 in the viewport or use **Adjust component** to reach a mount hidden behind
 another. The badge marks its pivot. Sliders and numeric inputs show offsets
 from the authored pose. Resetting adjustments keeps attached panels in place.
@@ -78,7 +79,7 @@ A duplicate starts at the same position with independent joints and mounts.
 | ASUS PG27UCWM and PG32UCWM on LX, adjustable, all three screen finishes | Single pole collar and arm swing                 | Tilt and rotation about the plate                                                                  |
 | Combined Ergotron HX Dual setups listed below                           | Shoulder, elbow, lift and crossbar swivel        | Wing angle, rail offset, tilt and portrait rotation                                                |
 | Standalone Ergotron HX Dual Crossbar                                    | Same HX linkage                                  | Same head controls plus two replaceable VESA 100 sockets                                           |
-| HFTEK single clamp, 10° and 20°                                         | Collar and crossbar height                       | Tilt, swivel and rotation on all heads. The two sides can swing and slide inward                   |
+| HFTEK single clamp, adjustable                                          | Collar and crossbar height                       | Tilt, swivel and rotation on all heads. The two sides can swing and slide inward                   |
 | HFTEK MP230C-N triple                                                   | Both post collars and the crossbar move together | Fine height, swivel, tilt and rotation on all three heads. Wing angle and rail travel on the sides |
 | HFTEK TIE Fighter, all four triples and the dual                        | Crossbar, collars and dock rise together         | All heads slide, swivel, tilt, rotate and adjust height. Each wing carries its laptop              |
 
@@ -122,6 +123,26 @@ The tilted portrait set remains static. Its hub pivots differently and the
 off/code screen is skewed. At +90° roll and −12° tilt, active-screen bounds
 differ by 3.43 mm (on) or 12.14 mm (off/code).
 
+**HFTEK consolidation and old setups.** The single-clamp option uses
+`hftekTriple20Deg`. Its longer rail can place the panels at both original
+angles. The shorter rail cannot reach the 20° layout. Reset restores the
+authored 20° pose. The two-post MP230C-N is a separate mount.
+
+Links, reloads and projects with `hftekTriple10Deg` migrate through the same
+reader as the LX variants. Each side uses its saved slide to locate the
+tilt pin relative to the elbow, then solves for wing, slide and swivel on
+the longer rail. At rest the offsets are −6.456° wing and 17.651 mm inward
+on both sides, with −3.544° left and +3.544° right swivel. Comparing all
+144,805 display vertices in the clamp frame gave under 0.001 mm deviation.
+The rails are 16 mm longer and their cable clips move by up to 12 mm.
+Extreme saved swivels can reach the ±15° stop. The pin stays in place and
+the screen angle can differ by up to 3.76°. The lock, base transform,
+crossbar, center head, tilt and roll carry over unchanged.
+
+HFTEK went from 8 GLBs (21,342,556 bytes) to 7 (17,692,944 bytes). Across
+`public/models`, the total went from 234 GLBs (915,402,972 bytes) to 233
+(911,753,360 bytes). The retired thumbnail was another 7,345 bytes.
+
 The dual LG 27-inch inward and folded exports angle the panels on straight
 rails. HX wing controls rotate the rails too, and there is no independent
 head yaw. Keep distinct mounts, panel sizes, screen artwork and standalone products.
@@ -153,18 +174,19 @@ and [HFTEK MP230C-XXL](https://hftek.com/shop/monitorhalterung/tischhalterung/mp
   rotation and 45° arm swing for the MP230C-N and MP230C-XXL. The MP230C-N
   starts with 20° wings and portrait side screens. Its **32-inch center
   exceeds the published 27-inch maximum**. Treat it as a layout study.
-- The two unnamed single-clamp stands use the same angular envelope as a
-  provisional limit. Their panel labels give the toe angle. The rails start
-  near 8.38° and 14.9° and swing around vertical elbow pins. Both carriages
-  start at the outer tips. The 225 mm inward stop leaves space at each elbow.
+- The single-clamp stand uses the same angular envelope as a provisional
+  limit. The rails start near 14.9° and swing around vertical elbow pins.
+  The −14.5° wing offset accommodates migrated poses. The 243 mm inward
+  stop leaves 66.36 mm for the 28 mm elbow radius and the carriage.
   The collar moves −90 to +21 mm. The fixed center neck and lack of separate
   vertical head sliders rule out center travel and independent fine height.
 - The [TIE Fighter pack](tie-fighter/README.md) uses custom MP230C-XXL
   geometry. No standalone HFTEK or separately identified MP230C-90N is
-  present. The 15° on/off pair shares the same rig. The 25° export has
-  different head reach and the bottom-aligned export has a fixed drop plate.
-  The dual has one wing and a shorter post. Keep the workstation variants
-  distinct. Their devices follow the supporting rails.
+  present. The 15° on/off pair shares the same rig. The 25° heads reach
+  6.68 mm farther. Matching those panel faces on the 15° model requires
+  27.51° wings, moving each laptop cradle by 9.04 mm. The bottom-aligned
+  export has a fixed 96.595 mm drop beyond the 20 mm fine travel. The dual
+  has one wing and a shorter post. These workstation variants stay distinct.
 
 The pivot locations, alignment of stops with authored angles, rail travel,
 HFTEK shared height and allocation of fine height around the rest pose are
@@ -173,9 +195,43 @@ joint ranges. Check screen, desk, cable and wall clearances manually. It does
 not simulate collisions, cable routing or load capacity. Pre-modeled cable
 runs on the combined HX and TIE Fighter setups appear only at rest.
 
+**Standing frames.** Select the frame and choose **Lock base & adjust height**.
+Frame height is measured from the feet to the mounts. The separate working
+height includes the chosen tabletop. Unlock the frame to move or rotate it
+with its attached objects. For normal use keep the feet level on the floor.
+
+| Frame IDs                                                              | Frame travel                  | Authored height | Modeled construction                |
+| ---------------------------------------------------------------------- | ----------------------------- | --------------- | ----------------------------------- |
+| `ergolutionsPrimusSchwerlast`, `ergolutionsPrimusSchwerlastMatteBlack` | 62–128 cm (66 cm)             | 72 cm           | Four columns with three stages each |
+| `blackStandingDeskFrame`                                               | 40–75 cm (35 cm), provisional | 70 cm           | Two columns with three stages each  |
+
+[Ergolutions](https://www.ergolutions.de/tische-tischgestelle/tischgestelle/primus-schwerlast/primus-schwerlast-tischgestell)
+lists the frame separately from the top, four motors, 44 mm/s, 300 kg and
+110–200 × 80–140 cm tops. The planner uses the published frame stops.
+Width is fixed at the modeled setting. Check actual top fit, clearance and
+load separately. Three nested tubes and equal travel per joint are modeling
+assumptions based on the meshes. The two Primus exports now separate fixed
+plates and fasteners from moving tubes, with concealed tube ends extended
+to leave 22 mm overlap at full extension. The unbranded procedural frame has
+no verified specifications. Its 35 mm overlap per joint at rest permits
+25 mm extra per joint with 10 mm remaining. The lower stop leaves 11.5 mm
+between the middle tube and motor housing. This model cannot reach a typical
+standing height. Complete `standingDesk`, `modernDesk` and L-shaped BEKANT
+exports lack independent stages and verified variant identification. They
+and the legacy complete desks stay static.
+
+Adding a single available frame and standalone top pairs them in either
+order. Older setups retain their exact poses until a tabletop is chosen.
+Surface placement and supported contact on a top establish membership.
+Use **Move with desk** to include stacked items or exclude an accessory.
+A frame's optional `arm1` field uses millimetres for absolute height and
+`deck` for snapshot-local indices of the top followed by its accessories.
+Live objects remain independent scene roots. Duplication stages the entire
+group. Local projects retain imports, while links remain catalog-only and
+tab reloads omit and reindex around imported objects.
+
 **Adding an assembly.** Use the product registry in
-`src/catalog/articulations.js`. It keeps these existing binaries and their
-origins intact. The implementation uses the following contract.
+`src/catalog/articulations.js`. Preserve the authored origins. The implementation uses the following contract.
 
 1. Put all required rigid parts under the first scene root in metres. Use
    separate child nodes or subtrees for moving members. Preserve stable child
@@ -206,9 +262,9 @@ origins intact. The implementation uses the following contract.
 
 The live Three.js joints are authoritative. History retains panel instances
 for synchronous undo and coalesces each slider drag. Projects and the optional
-`arm1:` share field carry only the lock, non-default offsets and mounted
-product IDs. Unadjusted assemblies keep their original wire representation.
-For scenes with adjustable arms, a same-tab reload consumes a one-use
+`arm1:` share field carry the lock, non-default joint values, mounted
+product IDs and any standing desk links. Unadjusted, unattached assemblies
+keep their original wire representation. For scenes with adjustable assemblies, a same-tab reload consumes a one-use
 catalog snapshot from session storage when available. Opening a fresh link
 still loads the link itself. Save a local project to preserve imports or to
 keep a setup across sessions.
@@ -219,8 +275,9 @@ In **Desks → Custom Desk · Tabletops**, choose a fixed size or enter a custom
 width, depth and thickness. The custom draft starts at 160 × 80 cm and 30 mm
 thick. The preview uses the same geometry and finishes as the workspace.
 Select the desk to edit it in place. Choose **Custom size** to unlock the three
-dimensions on a preset or an older desk. The Y dimension is thickness. Edits
-keep the working surface at its current height by moving the centre of the slab.
+dimensions on a preset or an older desk. The Y dimension is thickness. A
+standalone slab keeps the working surface at its current height. A mounted
+slab keeps its underside on the frame and moves the attached items with the surface.
 
 - **Sizes.** Append a width/depth pair in centimetres to `tabletopPresets` in
   `src/catalog/tabletops.js`. Keep published IDs and dimensions stable. Both

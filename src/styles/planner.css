@@ -1150,6 +1150,22 @@
 .planner-app #assemblyControls .segmented-control {
   margin-bottom: 0;
 }
+.planner-app #deskItems {
+  max-height: 12rem;
+  overflow-y: auto;
+}
+.planner-app #deskItems label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.planner-app #deskItems input {
+  width: auto;
+  flex: none;
+  accent-color: var(--color-accent);
+}
+.planner-app #deskAttachments,
 .planner-app #mountOptions,
 .planner-app .joint-field {
   margin-top: 12px;

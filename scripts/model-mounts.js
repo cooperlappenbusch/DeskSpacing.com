@@ -237,7 +237,6 @@ const modelUrlsByDirectory = {
     'deskspacing-models/dual_pro_display_xdr_ergotron_hx_dual_folded_high_detail_ide_agent.glb',
     'deskspacing-models/dual_pro_display_xdr_ergotron_hx_dual_macos_workspace.glb',
     'deskspacing-models/hftek_mp230c_n_triple_32_2x27_20deg.glb',
-    'deskspacing-models/hftek_triple_monitor_stand_v2_refined.glb',
     'deskspacing-models/hftek_triple_monitor_stand_v3_20deg.glb',
     'deskspacing-models/dual_32_27_portrait.glb',
     'deskspacing-models/tie_fighter_32_27_15deg.glb',

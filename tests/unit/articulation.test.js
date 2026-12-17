@@ -1,3 +1,4 @@
+import { tabletopOptions } from '../../src/catalog/tabletops.js';
 import { createSharing } from '../../src/sharing/createSharing.js';
 import { objectToRecord } from '../../src/sharing/sceneRecords.js';
 import { bindReloadSetup } from '../../src/sharing/reloadSetup.js';
@@ -6,6 +7,7 @@ import { createLocalProjects } from '../../src/projects/localProjects.js';
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { siteSourcePath } from '../../scripts/site-layout.js';
 import { createObjectFactory } from '../../src/models/objectFactory.js';
@@ -25,15 +27,17 @@ function load(path, resolve, _progress, reject) {
   const bytes = readFileSync(siteSourcePath(path));
   const length = bytes.readUInt32LE(12);
   const json = JSON.parse(bytes.subarray(20, 20 + length));
-  json.materials = json.materials.map(() => ({}));
+  json.materials = json.materials?.map(() => ({}));
   bytes.fill(32, 20, 20 + length);
   bytes.write(JSON.stringify(json), 20);
-  new GLTFLoader().parse(
-    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
-    '',
-    resolve,
-    reject,
-  );
+  new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parse(
+      bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+      '',
+      resolve,
+      reject,
+    );
 }
 
 const cleanups = [];
@@ -455,6 +459,110 @@ it('slides along the angled rail and tilts around the horizontal pin of a portra
   close(at(other), fixed);
 });
 
+it('recreates the retired 10° layout in the clamp frame and saves the canonical ID', async () => {
+  const { actions, state, arm } = planner();
+  const records = decodeSetup(
+    '[ Monitor|hftekTriple10Deg|7,32,-27,|0.1,-0.5,0.2,| ]',
+  );
+  await actions.restore(records);
+  const [object] = state.objects;
+  const root = object.children[0].children[0];
+  const saved = objectToRecord(object);
+  expect(saved).toMatchObject({
+    product: 'hftekTriple20Deg',
+    position: [7, 32, -27],
+    rotation: [0.1, -0.5, 0.2],
+    pose: { locked: false },
+  });
+  expect(decodeSetup(encodeSetup([saved]))).toEqual(records);
+  // Measured on the retired GLB. The VESA normals are independent of roll.
+  for (const [side, sign] of [
+    ['LEFT', -1],
+    ['RIGHT', 1],
+  ]) {
+    const mount = find(object, 'VESA_' + side);
+    const seat = root.worldToLocal(at(mount));
+    close(seat, new THREE.Vector3(sign * 0.564767171, 0.41, 0.134078337));
+    close(
+      root.worldToLocal(at(mount, 0, 0, 1)).sub(seat),
+      new THREE.Vector3(-sign * 0.173648178, 0, 0.984807753),
+    );
+  }
+  const right = at(find(object, 'VESA_RIGHT'));
+  arm.lock(object, true);
+  arm.adjust(object, 'leftTilt', 10);
+  close(at(find(object, 'VESA_RIGHT')), right);
+  arm.reset(object);
+  arm.lock(object, false);
+  expect(readPose(object)).toBeUndefined();
+});
+
+it('rebases independent saved HFTEK slides and wings once and respects physical stops', async () => {
+  const { actions, state } = planner();
+  const old = {
+    type: 'Monitor',
+    product: 'hftekTriple10Deg',
+    position: [4, 5, 6],
+    rotation: [0, 0.7, 0],
+    pose: {
+      locked: true,
+      mounts: {},
+      joints: {
+        bar: -15,
+        centerTilt: 5,
+        rightSlide: 110,
+        rightWing: 36,
+        rightPan: 10,
+        rightTilt: -15,
+        rightRoll: 90,
+        leftSlide: 225,
+        leftWing: -8,
+        leftPan: -15,
+      },
+    },
+  };
+  const restore = () =>
+    actions.restoreProject([old], {
+      files: new Map(),
+      generation: state.generation,
+    });
+  await restore();
+  const [object] = state.objects;
+  const root = object.children[0].children[0];
+  close(
+    root.worldToLocal(at(find(object, 'VESA_RIGHT'), 0.05, 0.05, 0)),
+    new THREE.Vector3(0.427889489, 0.45442551, 0.226893865),
+  );
+  expect(readPose(object)).toMatchObject({
+    locked: true,
+    joints: {
+      bar: -15,
+      centerTilt: 5,
+      rightTilt: -15,
+      rightRoll: 90,
+      leftPan: -15,
+    },
+  });
+  expect(old.pose.joints.rightSlide).toBe(110);
+  const saved = objectToRecord(object);
+  const token =
+    '[ Monitor|hftekTriple10Deg|4,5,6,|0,0.7,0,|arm1:' +
+    JSON.stringify(old.pose) +
+    '| ]';
+  expect(decodeSetup(token)).toEqual([saved]);
+  expect(decodeSetup(encodeSetup([saved]))).toEqual([saved]);
+  for (const invalid of [
+    { leftSlide: 226 },
+    { rightWing: 37 },
+    { leftPan: -16 },
+    { rightPan: null },
+  ]) {
+    old.pose.joints = invalid;
+    expect(restore).toThrow(/articulation/);
+    expect(state.objects[0]).toBe(object);
+  }
+});
+
 it('slides the triple crossbar on both posts and keeps all three VESA interfaces aligned', async () => {
   const { actions, arm } = planner();
   const object = await actions.add('hftekTripleMP230CN');
@@ -496,7 +604,6 @@ it('slides the triple crossbar on both posts and keeps all three VESA interfaces
 });
 
 it.each([
-  'hftekTriple10Deg',
   'hftekTriple20Deg',
   'hftekTripleMP230CN',
   'hftekTieFighter15Deg',
@@ -1010,4 +1117,347 @@ it('leaves unreviewed and mismatched GLBs static and declines to restore incompa
     ]),
   ).rejects.toThrow('match this asset');
   expect(controls.object).toBe(changed);
+});
+
+const primus = 'ergolutionsPrimusSchwerlast';
+const tabletop = 'magazinFrb160x80MediumGrey';
+const bounds = (object) => {
+  object.updateWorldMatrix(true, true);
+  return new THREE.Box3().setFromObject(object, true);
+};
+it.each([
+  [primus, 620, 720, 1280],
+  [primus + 'MatteBlack', 620, 720, 1280],
+  ['blackStandingDeskFrame', 400, 700, 750],
+])(
+  'keeps every foot fixed, both tube joints engaged and the top seated on %s',
+  async (id, min, rest, max) => {
+    const { actions, arm } = planner();
+    const frame = await actions.add(id);
+    const top = await actions.add(tabletop);
+    const start = frame.position.clone();
+    const generic = id === 'blackStandingDeskFrame';
+    const columns = generic
+      ? ['L', 'R']
+      : ['L_Rear', 'L_Front', 'R_Rear', 'R_Front'];
+    const stages = columns.map((side) => {
+      const prefix = 'Column_' + side + '__';
+      const nodes = generic
+        ? [
+            side + ' lower column',
+            side + ' middle telescoping stage',
+            side + ' upper telescoping stage',
+          ]
+        : [
+            prefix + 'Telescopic_steel',
+            prefix + 'Middle',
+            prefix + 'Powder_coated_RAL7021',
+          ];
+      return nodes.map((name) => {
+        const node = find(frame, name);
+        return { node, initial: bounds(node) };
+      });
+    });
+    arm.lock(frame, true);
+    for (const height of [min, max, rest]) {
+      arm.adjust(frame, 'height', height);
+      close(frame.position, start);
+      expect(bounds(frame).min.y).toBeCloseTo(start.y, 4);
+      expect(bounds(top).min.y).toBeCloseTo(start.y + height / 25.4, 4);
+      expect(bounds(frame).max.y).toBeCloseTo(bounds(top).min.y, 3);
+      for (const column of stages) {
+        const [lower, middle, upper] = column.map(({ node, initial }, i) => {
+          const box = bounds(node);
+          const delta = ((height - rest) * i) / 2 / 25.4;
+          expect(box.min.y - initial.min.y).toBeCloseTo(delta, 5);
+          expect(box.max.y - initial.max.y).toBeCloseTo(delta, 5);
+          return box;
+        });
+        expect(lower.max.y).toBeGreaterThan(middle.min.y);
+        expect(middle.max.y).toBeGreaterThan(upper.min.y);
+      }
+    }
+    for (const height of [min - 1, max + 1])
+      expect(() => arm.adjust(frame, 'height', height)).toThrow();
+  },
+);
+
+it('carries a rotated desktop and locked monitor with history, leaving a floor item alone', async () => {
+  const { actions, arm } = planner();
+  const top = await actions.add('ikeaGertonBeech');
+  const frame = await actions.add(primus);
+  actions.transforms.setRotationDegrees(frame, { y: 43 });
+  actions.transforms.setPosition(frame, { x: 10, z: -71 });
+  const monitor = await actions.add('hftekTriple20Deg');
+  arm.lock(monitor, true);
+  arm.adjust(monitor, 'leftTilt', 7);
+  const pose = readPose(monitor);
+  const mat = await actions.add('stoneGreyDeskMat490x430');
+  const pc = await actions.add('thorZoneNanoqRVerticalGraphite');
+  const mouse = await actions.add('defaultMouse');
+  const floorItem = await actions.add('referenceBox', {
+    dimensions: [2, 2, 2],
+  });
+  actions.transforms.setPosition(floorItem, { y: 2 });
+  const floorPosition = floorItem.position.clone();
+  const moving = [top, monitor, mat, pc, mouse];
+  for (const item of moving)
+    expect(actions.desks.owner(item) === frame, item.name).toBe(true);
+  expect(monitor.position.y).toBeCloseTo(bounds(top).max.y, 4);
+  const positions = moving.map((o) => o.position.clone());
+  const check = (mm) => {
+    moving.forEach((item, i) =>
+      close(
+        item.position,
+        positions[i].clone().add(new THREE.Vector3(0, mm / 25.4, 0)),
+      ),
+    );
+    close(floorItem.position, floorPosition);
+    expect(readPose(monitor)).toEqual(pose);
+  };
+  arm.lock(frame, true);
+  arm.adjust(frame, 'height', 1142);
+  check(422);
+  actions.history.undo();
+  check(0);
+  actions.history.redo();
+  check(422);
+  arm.reset(frame);
+  check(0);
+  arm.lock(frame, false);
+  const relative = frame.worldToLocal(monitor.position.clone());
+  actions.transforms.begin(frame);
+  frame.rotation.y = 1.9;
+  frame.position.x = 30;
+  actions.transforms.syncFollowers();
+  close(monitor.position, frame.localToWorld(relative));
+  actions.transforms.commit();
+  close(floorItem.position, floorPosition);
+  expect(readPose(monitor)).toEqual(pose);
+});
+
+it('round trips independent copies and rejects invalid desktop links before restore', async () => {
+  const { actions, state, arm } = planner();
+  const frame = await actions.add(primus);
+  const top = await actions.add(tabletop);
+  const monitor = await actions.add(lx);
+  arm.lock(monitor, true);
+  arm.adjust(monitor, 'swing', 12);
+  arm.lock(frame, true);
+  arm.adjust(frame, 'height', 1080);
+  const copy = await arm.duplicate(frame);
+  arm.adjust(copy, 'height', 620);
+  const sharing = createSharing({ state, actions });
+  const records = sharing.snapshot();
+  expect(records[0].pose.deck).toEqual([1, 2]);
+  expect(records[3].pose.deck).toEqual([4, 5]);
+  expect(top.position.y).toBeCloseTo(1 + 1080 / 25.4);
+  expect(state.objects[4].position.y).toBeCloseTo(1 + 620 / 25.4);
+  const memory = new Map();
+  const projects = createLocalProjects({
+    state,
+    actions,
+    modelImports: { getMissingAssets: () => [] },
+    storage: {
+      write: (name, data) => memory.set(name, globalThis.structuredClone(data)),
+      read: async (name) => memory.get(name),
+    },
+  });
+  cleanups.push(projects.dispose);
+  await projects.save('desks');
+  for (const deck of [[0], [1, 1], [2], [4], [1, 12], [1, 3]]) {
+    const invalid = globalThis.structuredClone(records);
+    invalid[0].pose.deck = deck;
+    await expect(actions.restore(invalid)).rejects.toThrow();
+  }
+  actions.reset();
+  await actions.restore(decodeSetup(encodeSetup(records)));
+  expect(sharing.snapshot()).toEqual(records);
+  actions.reset();
+  await projects.open('desks');
+  expect(sharing.snapshot()).toEqual(records);
+  const [first, board, screen, second, other] = state.objects;
+  arm.reset(first);
+  expect(board.position.y).toBeCloseTo(1 + 720 / 25.4);
+  expect(screen.position.y).toBeCloseTo(bounds(board).max.y, 4);
+  expect(readPose(screen).joints.swing).toBe(12);
+  expect(actions.desks.owner(other) === second).toBe(true);
+  expect(other.position.y).toBeCloseTo(1 + 620 / 25.4);
+});
+
+it('leaves old scenes unchanged until attached and follows tabletop swaps, detach and undo', async () => {
+  const { actions, state, arm } = planner();
+  const old = decodeSetup(
+    '[ FurnitureDeskNoSelect|ikeaGertonBeech|10,28,-52,|0,0,0,| Furniture|ergolutionsPrimusSchwerlast|0,1,-53,|0,0,0,| ]',
+  );
+  await actions.restore(old);
+  const [top, frame] = state.objects;
+  expect(createSharing({ state, actions }).snapshot()).toEqual(old);
+  arm.lock(frame, true);
+  arm.adjust(frame, 'height', 1040);
+  expect(top.position.y).toBe(28);
+  actions.desks.attach(frame, top);
+  const screen = await actions.add(lx);
+  arm.lock(screen, true);
+  const box = await actions.add('referenceBox', { dimensions: [2, 2, 2] });
+  actions.desks.include(frame, box, false);
+  const position = box.position.clone();
+  const custom = await actions.add('customDesk', {
+    dimensions: [55, 2, 30],
+    texture: 'null',
+  });
+  expect(bounds(custom).min.y).toBeCloseTo(1 + 1040 / 25.4);
+  expect(screen.position.y).toBeCloseTo(bounds(custom).max.y, 4);
+  const next = await actions.add('linoleumTabletop160x80Olive');
+  expect(screen.position.y).toBeCloseTo(bounds(next).max.y, 4);
+  actions.desks.attach(frame, null);
+  expect(actions.desks.owner(screen)).toBeUndefined();
+  actions.history.undo();
+  expect(actions.desks.owner(screen) === frame).toBe(true);
+  arm.reset(frame);
+  expect(bounds(next).min.y).toBeCloseTo(1 + 720 / 25.4, 4);
+  close(box.position, position);
+  actions.remove(next);
+  expect(actions.desks.owner(screen)).toBeUndefined();
+  actions.history.undo();
+  expect(actions.desks.owner(screen) === frame).toBe(true);
+});
+
+it('keeps new objects on the selected desk when duplicate work surfaces overlap', async () => {
+  const { actions, arm } = planner();
+  const frame = await actions.add(primus);
+  await actions.add(tabletop);
+  const second = await arm.duplicate(frame);
+  const keyboard = await actions.add('default60PercentKeyboardAllGrey');
+  expect(actions.desks.owner(keyboard) === second).toBe(true);
+  const third = await actions.add('blackStandingDeskFrame');
+  const top = await actions.add('ikeaGertonBeech');
+  expect(actions.desks.owner(top) === third).toBe(true);
+  expect(actions.desks.owner(keyboard) === second).toBe(true);
+});
+
+it('retains imported desktop members in projects and reindexes catalog-only reloads', async () => {
+  const { actions, state, arm } = planner();
+  const frame = await actions.add(primus);
+  await actions.add(tabletop);
+  await actions.add(lx);
+  arm.lock(frame, true);
+  arm.adjust(frame, 'height', 1040);
+  const sharing = createSharing({ state, actions });
+  const original = sharing.snapshot();
+  const records = globalThis.structuredClone(original);
+  records.splice(1, 0, {
+    type: 'ImportedModel',
+    objectId: globalThis.crypto.randomUUID(),
+    asset: {
+      kind: 'local',
+      filename: 'lamp.glb',
+      id: globalThis.crypto.randomUUID(),
+      format: 'glb',
+    },
+    scale: [1, 1, 1],
+    position: [1, 44, -53],
+    rotation: [0, 0, 0],
+  });
+  records[0].pose.deck = [2, 1, 3];
+  await actions.restoreProject(records, {
+    generation: state.generation,
+    files: new Map(),
+    signal: new globalThis.AbortController().signal,
+  });
+  expect(sharing.snapshot()).toEqual(records);
+  expect(() => sharing.createLink()).toThrow(/catalog/);
+  expect(sharing.snapshot({ catalogOnly: true })).toEqual(original);
+  const copy = await arm.duplicate(state.objects[0]);
+  const lamp = state.objects[6];
+  expect(lamp.userData.objectId).not.toEqual(records[1].objectId);
+  expect(actions.desks.owner(lamp) === copy).toBe(true);
+  arm.reset(copy);
+  expect(lamp.position.y).toBeCloseTo(44 - 320 / 25.4);
+  expect(state.objects[1].position.y).toBe(44);
+  const host = new globalThis.EventTarget();
+  host.location = { href: 'https://example.test/desk' };
+  host.performance = { getEntriesByType: () => [{ type: 'reload' }] };
+  const storage = new Map();
+  host.sessionStorage = {
+    getItem: (k) => storage.get(k),
+    setItem: (k, v) => storage.set(k, v),
+    removeItem: (k) => storage.delete(k),
+  };
+  const onError = vi.fn();
+  const reload = bindReloadSetup({ host, state, sharing, onError });
+  reload.markReady();
+  host.dispatchEvent(new globalThis.Event('pagehide'));
+  actions.reset();
+  await reload.load();
+  reload.dispose();
+  expect(onError).toHaveBeenCalledOnce();
+  expect(sharing.snapshot().slice(0, 3)).toEqual(original);
+  expect(sharing.snapshot()[3].pose.deck).toEqual([4, 5]);
+});
+
+it('carries supported accessories from a full desk to a frame and separate top', async () => {
+  const { actions, arm } = planner();
+  await actions.add('modernDesk');
+  const mouse = await actions.add('defaultMouse');
+  const keyboard = await actions.add('default60PercentKeyboardAllGrey');
+  const monitor = await actions.add(lx);
+  arm.lock(monitor, true);
+  const frame = await actions.add(primus);
+  const top = await actions.add(tabletop);
+  const start = top.position.y;
+  const items = [mouse, keyboard, monitor];
+  const before = items.map((o) => o.position.y);
+  arm.lock(frame, true);
+  arm.adjust(frame, 'height', 1280);
+  items.forEach((item, i) =>
+    expect(item.position.y - before[i], item.name).toBeCloseTo(
+      top.position.y - start,
+    ),
+  );
+  expect(monitor.position.y).toBeCloseTo(bounds(top).max.y, 2);
+});
+
+it('seats a configurable top on its underside through both thickness editors', async () => {
+  const { actions } = planner();
+  const frame = await actions.add(primus);
+  const top = await actions.add(
+    'customDesk',
+    tabletopOptions({ dimensions: [60, 1, 30] }),
+  );
+  const mouse = await actions.add('defaultMouse');
+  const initial = mouse.position.y;
+  const check = (thickness) => {
+    expect(bounds(top).min.y).toBeCloseTo(bounds(frame).max.y, 4);
+    expect(mouse.position.y).toBeCloseTo(initial + thickness - 1, 4);
+  };
+  check(1);
+  actions.transforms.update(
+    top,
+    { dimensions: { height: 1.75 } },
+    { unit: 'in' },
+  );
+  check(1.75);
+  actions.configureTabletop(top, tabletopOptions({ dimensions: [62, 2, 31] }));
+  check(2);
+  actions.history.undo();
+  check(1.75);
+});
+
+it('changes finish without losing the desk pose, supported items or base lock', async () => {
+  const { actions, arm, selection } = planner();
+  const frame = await actions.add(primus);
+  const top = await actions.add(tabletop);
+  actions.transforms.setRotationDegrees(frame, { y: -34 });
+  arm.lock(frame, true);
+  arm.adjust(frame, 'height', 1047);
+  const mouse = await actions.add('defaultMouse');
+  const original = mouse.position.clone();
+  selection.pick(frame);
+  const matte = await actions.add(primus + 'MatteBlack', { replace: true });
+  expect(readPose(matte)).toEqual(readPose(frame));
+  close(mouse.position, original);
+  expect(actions.desks.owner(top) === matte).toBe(true);
+  arm.reset(matte);
+  expect(mouse.position.y).toBeCloseTo(original.y - 327 / 25.4);
 });

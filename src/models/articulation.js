@@ -42,6 +42,12 @@ function createJoint(def, parent, nodes) {
   );
   components.set(motion, def.component);
   for (const index of def.members) output.add(nodes[index]);
+  const stage = def.intermediate && new Group();
+  if (stage) {
+    parent.add(stage);
+    components.set(stage, def.component);
+    for (const index of def.intermediate) stage.add(nodes[index]);
+  }
   const level = def.levelAt && pivotFrame(output, point(def.levelAt));
   // These members follow the endpoint and stay level.
   for (const index of def.levelMembers ?? []) level.output.add(nodes[index]);
@@ -57,7 +63,7 @@ function createJoint(def, parent, nodes) {
       // Derive the adjustment from Three, including after history travel.
       const q = motion.quaternion;
       const value = sliding
-        ? motion.position.dot(axis) * 1000
+        ? def.initial + motion.position.dot(axis) * 1000
         : radiansToDegrees(2 * Math.atan2(axis.dot(q), q.w));
       return Number(value.toFixed(6)) || 0;
     },
@@ -66,8 +72,10 @@ function createJoint(def, parent, nodes) {
         throw new Error(
           `${def.label} must be between ${def.min} and ${def.max}.`,
         );
-      if (sliding) motion.position.copy(axis).multiplyScalar(value / 1000);
-      else {
+      if (sliding) {
+        motion.position.copy(axis).multiplyScalar((value - def.initial) / 1000);
+        stage?.position.copy(motion.position).multiplyScalar(0.5);
+      } else {
         motion.quaternion.setFromAxisAngle(axis, degreesToRadians(value));
         // A parallel lift linkage keeps downstream mounts level.
         if (level) level.motion.quaternion.copy(motion.quaternion).invert();
@@ -112,6 +120,8 @@ export function buildArticulation(object, product, pose) {
     joints,
     mounts,
     locked: false,
+    // These are independently owned scene roots, never cached model children.
+    deck: definition.frame ? [] : undefined,
     restOnly: definition.restOnly?.map((i) => nodes[i]),
   };
   rigs.set(object, rig);
@@ -156,6 +166,8 @@ export function samePose(a, b) {
     a &&
     b &&
     a.locked === b.locked &&
+    (a.deck ?? []).length === (b.deck ?? []).length &&
+    (a.deck ?? []).every((index, i) => index === b.deck[i]) &&
     ['joints', 'mounts'].every(
       (key) =>
         Object.keys(a[key]).length === Object.keys(b[key]).length &&

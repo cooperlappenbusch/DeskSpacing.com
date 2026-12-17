@@ -561,9 +561,9 @@ const triple = {
   ],
 };
 
-// The single-clamp exports have a fixed center neck. The outer carriages
+// The single-clamp model has a fixed center neck. The outer carriages
 // start at the rail tips. Their rail axes differ from the display normals.
-function singleClamp(railAngle) {
+function singleClamp() {
   function head(side, hub, marker, display, rail) {
     const sign = side === 'left' ? -1 : 1;
     const joints = [];
@@ -577,8 +577,10 @@ function singleClamp(railAngle) {
           // The elbow cylinder's local Z points up the post.
           [0, 0, -sign],
           [0, 0, 0],
-          -Math.floor(railAngle),
-          Math.floor(45 - railAngle),
+          // The rail starts 14.898° inward. Allow the migrated 10° pose
+          // to reach its shallowest swing without passing the straight stop.
+          -14.5,
+          30,
           [rail, rail + 3, rail + 4],
           rail - 2,
         ),
@@ -590,7 +592,8 @@ function singleClamp(railAngle) {
             side,
             [-1, 0, 0],
             0,
-            225,
+            // 309.36 mm to the tip minus elbow and projected half-carriage.
+            243,
             [rail + 1, rail + 2],
           ),
           frame: rail,
@@ -769,7 +772,106 @@ function workstation(angle, dual = false) {
 }
 const workstation15 = workstation(15);
 
+// Floor to mounting face, excluding the top. Three nested tubes are visible
+// in each GLB. The intermediate stage takes half the stroke on every leg.
+function standingFrame(
+  count,
+  landmarks,
+  min,
+  initial,
+  max,
+  upper,
+  middle,
+  info,
+) {
+  return {
+    ...info,
+    count,
+    landmarks,
+    frame: true,
+    fixedComponent: 'frame',
+    components: { frame: 'Desk frame' },
+    joints: [
+      {
+        ...slide('height', 'Frame height', null, 'frame', y, min, max, upper),
+        initial,
+        intermediate: middle,
+        anchor: [0, initial / 1000, 0],
+      },
+    ],
+  };
+}
+
+// Ergolutions quotes the bare frame, four motors and 110–200 × 80–140 cm
+// tops. The stroke split is inferred from geometry, not a timing spec.
+const primus = standingFrame(
+  76,
+  {
+    1: 'Foot_L__Powder_coated_RAL7021',
+    18: 'Foot_R__Powder_coated_RAL7021',
+    56: 'TABLETOP_CONTACT',
+    61: 'Column_L_Rear__Middle',
+    76: 'Column_R_Front__UpperBolts',
+  },
+  620,
+  720,
+  1280,
+  [
+    6,
+    7,
+    9,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17,
+    23,
+    24,
+    26,
+    28,
+    29,
+    31,
+    ...span(32, 54),
+    ...span(56, 60),
+    64,
+    68,
+    72,
+    76,
+  ],
+  [61, 63, 65, 67, 69, 71, 73, 75],
+  {
+    source:
+      'https://www.ergolutions.de/tische-tischgestelle/tischgestelle/primus-schwerlast/primus-schwerlast-tischgestell',
+    warning: 'Ergolutions recommends tops 110–200 cm wide and 80–140 cm deep.',
+  },
+);
+
+// Unbranded procedural frame. 35 mm of overlap per stage at rest. Reserve
+// 10 mm at full extension and keep the motor above the middle tube when low.
+const blackFrame = standingFrame(
+  36,
+  {
+    1: 'L T-foot',
+    5: 'L middle telescoping stage',
+    17: 'R middle telescoping stage',
+    36: 'Height button 3',
+  },
+  400,
+  700,
+  750,
+  [...span(6, 12), ...span(18, 36)],
+  [5, 17],
+  {
+    warning:
+      'Provisional travel based on the modeled tubes. Manufacturer unknown.',
+  },
+);
+
 export const assemblies = {
+  blackStandingDeskFrame: blackFrame,
+  ergolutionsPrimusSchwerlast: primus,
+  ergolutionsPrimusSchwerlastMatteBlack: primus,
   dualASUSPG32UCWMOff: dual,
   dualASUSPG32UCWMMacOS: dual,
   dualLG32U990ASHXMacOS: lg32,
@@ -783,8 +885,7 @@ export const assemblies = {
   asusPG32UCWMLG27GM950BPortrait: mixed,
   ergotronHXDualCrossbar: hx,
   hftekTripleMP230CN: triple,
-  hftekTriple10Deg: singleClamp(8.38),
-  hftekTriple20Deg: singleClamp(14.9),
+  hftekTriple20Deg: singleClamp(),
   hftekTieFighter15Deg: workstation15,
   hftekTieFighter25Deg: workstation(25),
   hftekTieFighterBottomAligned: workstation15,

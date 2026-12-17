@@ -1,4 +1,3 @@
-import { importedType } from '../projects/projectRecords.js';
 import { articulationOf } from '../models/articulation.js';
 import { encodeSetup } from './legacyCodec.js';
 
@@ -45,14 +44,14 @@ export function bindReloadSetup({ host, state, sharing, onError }) {
     if (!ready || (!startedWithAssembly && !state.objects.some(articulationOf)))
       return;
     try {
-      const records = sharing.snapshot();
-      const catalog = records.filter((record) => record.type !== importedType);
+      // Resolve desk links against the retained catalog order after dropping imports.
+      const catalog = sharing.snapshot({ catalogOnly: true });
       host.sessionStorage.setItem(
         key,
         JSON.stringify({
           href: host.location.href,
           setup: encodeSetup(catalog),
-          imports: catalog.length !== records.length,
+          imports: catalog.length !== state.objects.length,
         }),
       );
     } catch {

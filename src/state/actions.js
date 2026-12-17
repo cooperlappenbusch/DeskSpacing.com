@@ -1,13 +1,15 @@
+import { createDeskActions, deckOf } from './deskActions.js';
+import { isAccessory, isTabletop } from '../catalog/deskFrames.js';
 import { migrateModel } from '../sharing/poseCodec.js';
 import { baseLocked, samePose } from '../models/articulation.js';
 import { createArticulationActions } from './articulationActions.js';
 import { createRecord, defaults, isDesk } from '../catalog/configuration.js';
-import { deskOffsets, products } from '../catalog/products.js';
+import { deskOffsets, desktopY, products } from '../catalog/products.js';
 import { limits, validateRecords } from '../sharing/legacyCodec.js';
 import { createTransformActions } from './transformActions.js';
 import { createSpacingActions } from './spacingActions.js';
 import { createHistory, sameArray, sameTabletop } from './history.js';
-import { objectToRecord } from '../sharing/sceneRecords.js';
+import { objectToRecord, sceneRecords } from '../sharing/sceneRecords.js';
 import {
   importedType,
   validateProjectRecords,
@@ -29,19 +31,28 @@ export function createActions({
     invalidateScene,
     limit: historyLimit,
   });
+  const surfaces = createSurfaceGeometry();
+  const desks = createDeskActions({ state, surfaces, edit, invalidateScene });
   const transforms = createTransformActions({
+    desks,
     state,
     invalidateScene,
     factory,
     history,
   });
   const spacing = createSpacingActions({ state, transforms });
-  const surfaces = createSurfaceGeometry();
-  const findDesk = () =>
-    state.objects.find((object) => isDesk(object.userData.objectName));
+  const findDesk = () => {
+    const picked = selection.pickedObject;
+    const frame = desks.owner(picked) ?? picked;
+    return (
+      deckOf(frame)?.[0] ??
+      state.objects.find((object) => isDesk(object.userData.objectName))
+    );
+  };
   let latestDeskRequest = 0;
   function removeObject(object) {
     if (selection.pickedObject === object) selection.unselectPickedObject();
+    desks.remove(object);
     return state.remove(object);
   }
   function clearObjects(keep) {
@@ -64,30 +75,46 @@ export function createActions({
       : undefined;
     return edit('Clear setup', () => clearObjects(keep));
   }
-  function requireCapacity(target) {
-    if (!target && state.objects.length >= limits.objects)
+  function requireCapacity(target, count = 1) {
+    if (!target && state.objects.length + count > limits.objects)
       throw new Error(
         `The scene has reached its supported ${limits.objects}-object limit.`,
       );
   }
   async function add(product, options = {}) {
     const desk = isDesk(product);
+    const activeDesk = findDesk();
+    const selected = selection.pickedObject;
+    const bareFrame =
+      desk && isTabletop(product) && deckOf(selected)?.length === 0
+        ? selected
+        : null;
     const target = desk
-      ? state.objects.find((object) => object.userData.type.includes('Desk'))
+      ? bareFrame && desks.owner(activeDesk)
+        ? null
+        : activeDesk
       : options.replace
         ? selection.pickedObject
         : null;
     // Capture both identity and placement at click time, never at load completion.
+    const activeFrame = activeDesk && desks.owner(activeDesk);
+    const topSurface = activeFrame && surfaces.target(activeDesk);
     const record = createRecord(product, {
       ...options,
-      deskOffset: state.deskOffset,
+      deskOffset: topSurface ? topSurface.height - desktopY : state.deskOffset,
     });
     const clampInset = products[product]?.rearClampInset;
+    if (
+      topSurface &&
+      isAccessory(product) &&
+      (!target || desks.owner(target) === activeFrame)
+    ) {
+      desks.placeCatalog(record, activeDesk, topSurface, clampInset);
+    }
     if (target && !desk) {
       record.position[0] = target.position.x;
       record.position[2] = target.position.z;
-    } else if (clampInset !== undefined) {
-      const activeDesk = findDesk();
+    } else if (!topSurface && clampInset !== undefined) {
       const surface = activeDesk && surfaces.target(activeDesk);
       if (surface) {
         record.position[1] = surface.height;
@@ -116,22 +143,72 @@ export function createActions({
       return edit(target ? 'Replace object' : 'Add object', () => {
         if (stale()) return null;
         requireCapacity(target);
+        const previousFrame = target && desks.owner(target);
+        const previousDeck = target && deckOf(target);
+        const previousItems =
+          desk && previousFrame ? deckOf(previousFrame).slice(1) : null;
+        const candidates = state.objects.filter(
+          (o) => deckOf(o) && !deckOf(o).length,
+        );
+        const frame =
+          isTabletop(product) &&
+          (previousFrame ||
+            (candidates.includes(bareFrame) && bareFrame) ||
+            (candidates.length === 1 && candidates[0]));
+        const previousSurface =
+          frame && target && !previousFrame && surfaces.target(target);
         // Allocate identity before removal, matching existing instance names.
         state.add(object, record);
         stored = true;
         if (target) removeObject(target);
         if (desk) {
           const offset = deskOffsets[product];
-          const difference = offset - state.deskOffset;
-          for (const existing of state.objects) {
-            if (
-              existing !== object &&
-              !baseLocked(existing) &&
-              !existing.userData.type.includes('Furniture')
-            )
-              existing.position.y += difference;
+          if (frame && state.has(frame)) {
+            desks.replaceTop(
+              frame,
+              target,
+              object,
+              previousItems,
+              previousSurface,
+            );
+          } else if (!previousFrame) {
+            const difference = offset - state.deskOffset;
+            for (const existing of state.objects) {
+              if (
+                existing !== object &&
+                !desks.owner(existing) &&
+                !baseLocked(existing) &&
+                !existing.userData.type.includes('Furniture')
+              )
+                existing.position.y += difference;
+            }
           }
           state.deskOffset = offset;
+        } else if (deckOf(object)) {
+          if (previousDeck) {
+            desks.replaceFrame(target, object);
+          } else if (
+            activeDesk &&
+            state.has(activeDesk) &&
+            isTabletop(activeDesk.userData.objectName) &&
+            !desks.owner(activeDesk) &&
+            !candidates.length
+          )
+            desks.seat(object, activeDesk);
+        } else if (
+          previousFrame &&
+          state.has(previousFrame) &&
+          deckOf(previousFrame).length &&
+          isAccessory(product)
+        ) {
+          deckOf(previousFrame).push(object);
+        } else if (
+          activeFrame &&
+          state.has(activeFrame) &&
+          !target &&
+          isAccessory(product)
+        ) {
+          desks.placed(object, undefined, activeFrame);
         }
         selection.pickEnabled = true;
         // Inspect desks after creation; selection keeps their manipulation lock.
@@ -163,7 +240,9 @@ export function createActions({
       return false;
     return edit('Configure tabletop', () => {
       factory.preparePrimitiveResize(object, dimensions, record).commit();
-      object.position.y = record.position[1];
+      if (desks.owner(object))
+        desks.resize(object, dimensions[1] - current.dimensions[1]);
+      else object.position.y = record.position[1];
       invalidateScene();
       return true;
     });
@@ -212,8 +291,11 @@ export function createActions({
         () => {
           requireCapacity(target);
           if (place) record = { ...record, position: importPosition() };
+          const frame = desks.owner(target ?? duplicate);
           if (target) removeObject(target);
           state.add(object, record);
+          if (frame) deckOf(frame).push(object);
+          else if (place) desks.placed(object);
           stored = true;
           selection.pickEnabled = true;
           selection.pick(object);
@@ -228,7 +310,7 @@ export function createActions({
   async function restore(records) {
     if (Array.isArray(records)) records = records.map(migrateModel);
     validateRecords(records);
-    const current = state.objects.map(objectToRecord);
+    const current = sceneRecords(state.objects);
     if (
       records.length === current.length &&
       records.every((record, index) => {
@@ -306,6 +388,12 @@ export function createActions({
           if (!record.dimensions && !object.userData.missingAsset)
             selection.pick(object);
         });
+        records.forEach((record, index) => {
+          if (record.pose?.deck)
+            deckOf(loaded[index]).push(
+              ...record.pose.deck.map((i) => loaded[i]),
+            );
+        });
         return true;
       });
       return committed;
@@ -333,6 +421,7 @@ export function createActions({
     add,
     addImported,
     configureTabletop,
+    desks,
     articulation: createArticulationActions({
       state,
       selection,

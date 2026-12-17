@@ -1,6 +1,8 @@
 import { Vector3 } from 'three';
 import { articulationOf } from '../models/articulation.js';
 import { panels, compatiblePanel } from '../catalog/articulations.js';
+import { isAccessory, isTabletop } from '../catalog/deskFrames.js';
+import { describeObject } from './objectPresentation.js';
 import { element } from './dom.js';
 
 export function bindArticulationPanel({
@@ -67,20 +69,55 @@ export function bindArticulationPanel({
     picker.disabled = pending.has(mount);
   }
 
+  const topPicker = byId('deskTop');
+  const items = byId('deskItems');
+  let displayedDeck = [];
+  function populateDesk() {
+    if (!rig?.locked || !rig.deck) return;
+    displayedDeck = rig.deck.slice();
+    const [top, ...attached] = rig.deck;
+    const objects = state.objects;
+    const label = (o) =>
+      describeObject(o).name + ' · ' + (objects.indexOf(o) + 1);
+    topPicker.replaceChildren(option('', 'No tabletop'));
+    const controls = [];
+    for (const o of objects) {
+      const owner = actions.desks.owner(o);
+      if (owner && owner !== selected) continue;
+      if (isTabletop(o.userData.objectName))
+        topPicker.append(option(o.uuid, label(o)));
+      if (!top || !isAccessory(o.userData.objectName)) continue;
+      const row = element(document, 'label');
+      const check = element(document, 'input');
+      check.type = 'checkbox';
+      check.value = o.uuid;
+      check.checked = attached.includes(o);
+      row.append(check, element(document, 'span', '', label(o)));
+      controls.push(row);
+    }
+    topPicker.value = top?.uuid ?? '';
+    byId('deskContents').hidden = !top || !controls.length;
+    byId('deskItemCount').textContent =
+      'Move with desk (' + attached.length + ')';
+    items.replaceChildren(...controls);
+  }
+
   function addJoint(joint) {
     const { def } = joint;
     const object = selected;
     const field = element(document, 'div', 'joint-field');
     const slide = def.type === 'prismatic';
-    const unit = slide ? measurements.unit : '°';
+    const frame = rig.definition.frame;
+    const unit = frame ? 'cm' : slide ? measurements.unit : '°';
     const scale = slide ? (unit === 'cm' ? 10 : 25.4) : 1;
     const display = (value) => String(Number((value / scale).toFixed(6)));
     const label = element(document, 'label', '', def.label + ' (' + unit + ')');
     const slider = element(document, 'input');
     slider.type = 'range';
-    slider.min = def.min;
-    slider.max = def.max;
-    slider.step = Number.isInteger(def.min) ? 1 : 0.1;
+    const sliderScale = frame ? scale : 1;
+    slider.min = def.min / sliderScale;
+    slider.max = def.max / sliderScale;
+    slider.step = frame ? 0.1 : Number.isInteger(def.min) ? 1 : 0.1;
     const input = element(document, 'input');
     input.type = 'number';
     input.min = display(def.min);
@@ -93,7 +130,17 @@ export function bindArticulationPanel({
     slider.setAttribute('aria-label', def.label + ' slider');
     const refresh = () => {
       const value = joint.read();
-      slider.value = value;
+      slider.value = value / sliderScale;
+      if (frame) {
+        const top = rig.deck[0];
+        byId('surfaceHeight').textContent = top
+          ? 'Tabletop surface · ' +
+            Number(
+              (value / 10 + actions.desks.thickness(top) * 2.54).toFixed(2),
+            ) +
+            ' cm'
+          : 'Frame only. Add a standalone tabletop from Desks.';
+      }
       input.value = display(value);
       slider.setAttribute('aria-valuetext', input.value + ' ' + unit);
     };
@@ -107,7 +154,7 @@ export function bindArticulationPanel({
       refresh();
     }
     slider.addEventListener('input', () =>
-      apply(slider.valueAsNumber, (drag ??= {})),
+      apply(slider.valueAsNumber * sliderScale, (drag ??= {})),
     );
     slider.addEventListener('change', () => {
       drag = undefined;
@@ -148,6 +195,7 @@ export function bindArticulationPanel({
   }
 
   function render() {
+    displayedDeck = [];
     selected = selection.pickedObject;
     rig = articulationOf(selected);
     section.hidden = !rig;
@@ -157,13 +205,29 @@ export function bindArticulationPanel({
     fields.replaceChildren();
     if (!rig) return;
     const { locked, definition } = rig;
-    hint.textContent = definition.warning
-      ? defaultHint + ' ' + definition.warning
-      : defaultHint;
+    byId('deskAttachments').hidden = !definition.frame;
+    component.hidden =
+      byId('componentLabel').hidden =
+      byId('resetComponent').hidden =
+        Boolean(definition.frame);
+    byId('resetAssembly').textContent = definition.frame
+      ? 'Reset height'
+      : 'Reset all';
+    hint.textContent = definition.frame
+      ? definition.warning
+      : definition.warning
+        ? defaultHint + ' ' + definition.warning
+        : defaultHint;
     byId('assemblyMode').textContent = locked
       ? 'Adjust · Base locked'
-      : 'Assembly';
-    lock.textContent = locked ? 'Unlock base' : 'Lock base & adjust';
+      : definition.frame
+        ? 'Standing desk'
+        : 'Assembly';
+    lock.textContent = locked
+      ? 'Unlock base'
+      : definition.frame
+        ? 'Lock base & adjust height'
+        : 'Lock base & adjust';
     lock.setAttribute('aria-expanded', String(locked));
     lock.setAttribute('aria-controls', 'adjustments');
     byId('adjustments').hidden = !locked;
@@ -176,6 +240,7 @@ export function bindArticulationPanel({
     component.value = selection.pickedComponent;
     badge.textContent = definition.components[component.value];
     populatePanels();
+    populateDesk();
     for (const joint of rig.joints.values())
       if (joint.def.component === component.value) addJoint(joint);
     indicators.forEach((refresh) => refresh());
@@ -185,6 +250,31 @@ export function bindArticulationPanel({
     node.addEventListener(type, callback);
     cleanup.push(() => node.removeEventListener(type, callback));
   }
+  function changeDesk(handler) {
+    try {
+      handler();
+    } catch (error) {
+      feedback.error(error);
+    }
+    populateDesk();
+  }
+  listen(topPicker, 'change', () =>
+    changeDesk(() =>
+      actions.desks.attach(
+        selected,
+        state.objects.find((o) => o.uuid === topPicker.value),
+      ),
+    ),
+  );
+  listen(items, 'change', (event) =>
+    changeDesk(() =>
+      actions.desks.include(
+        selected,
+        state.objects.find((o) => o.uuid === event.target.value),
+        event.target.checked,
+      ),
+    ),
+  );
   listen(lock, 'click', () => arm.lock(selected, !rig.locked));
   listen(component, 'change', () => selection.pick(selected, component.value));
   listen(byId('resetComponent'), 'click', () =>
@@ -227,9 +317,18 @@ export function bindArticulationPanel({
     selection.subscribe(render),
     measurements.subscribe(render),
     view.subscribeRender(project),
-    state.subscribe(populatePanels),
+    state.subscribe(() => {
+      populatePanels();
+      populateDesk();
+    }),
     actions.history.subscribe(() => {
       if (!rig?.locked || actions.history.isPending) return;
+      if (
+        rig.deck &&
+        (rig.deck.length !== displayedDeck.length ||
+          rig.deck.some((item, i) => item !== displayedDeck[i]))
+      )
+        populateDesk();
       indicators.forEach((refresh) => refresh());
       const mount = rig.mounts.get(component.value);
       if (mount && picker.value !== (mount.panel?.product ?? ''))

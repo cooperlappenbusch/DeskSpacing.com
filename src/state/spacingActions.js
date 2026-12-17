@@ -1,3 +1,4 @@
+import { deckOf } from './deskActions.js';
 import { createProjectedBounds } from '../measurements/projectedBounds.js';
 import { defaultUnit, fromInches, toInches } from '../measurements/units.js';
 
@@ -27,7 +28,11 @@ export function createSpacingActions({ state, transforms }) {
     if (object === reference)
       throw new Error('Choose a different object as the reference.');
     // Moving either member would also change the other member's bounds.
-    if (contains(object, reference) || contains(reference, object))
+    if (
+      deckOf(object)?.includes(reference) ||
+      contains(object, reference) ||
+      contains(reference, object)
+    )
       throw new Error('Choose a reference outside this object’s hierarchy.');
     const moving = bounds.read(object, axis, direction);
     const fixed = bounds.read(reference, axis, direction);

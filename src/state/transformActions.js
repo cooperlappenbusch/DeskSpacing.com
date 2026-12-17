@@ -1,3 +1,4 @@
+import { followFrame } from './deskActions.js';
 import { baseLocked } from '../models/articulation.js';
 import {
   createNumericalTransforms,
@@ -16,6 +17,7 @@ export function createTransformActions({
   invalidateScene,
   factory,
   history: sharedHistory,
+  desks,
 }) {
   const history =
     sharedHistory || createHistory({ state, factory, invalidateScene });
@@ -40,6 +42,7 @@ export function createTransformActions({
       dimensions: before.dimensions ? record.dimensions : null,
     };
     if (sameValues(before, after)) return false;
+    const follow = followFrame(object);
     return history.transaction('Transform object', () => {
       if (
         after.dimensions &&
@@ -47,6 +50,10 @@ export function createTransformActions({
       )
         factory.resizePrimitive(object, after.dimensions);
       applyTransformValues(object, after);
+      follow?.();
+      if (after.dimensions && object.userData.objectName === 'customDesk')
+        desks?.resize(object, after.dimensions[1] - before.dimensions[1]);
+      if (!sameArray(before.position, after.position)) desks?.placed(object);
       invalidateScene();
       return true;
     });
@@ -86,7 +93,12 @@ export function createTransformActions({
       )
         return false;
       if (!history.begin('Transform object')) return false;
-      gesture = { object, parent: object.parent };
+      gesture = {
+        object,
+        parent: object.parent,
+        follow: followFrame(object),
+        start: object.position.clone(),
+      };
       return true;
     },
     // The snapping adapter owns begin/commit; restores never enter this path.
@@ -98,6 +110,11 @@ export function createTransformActions({
       invalidateScene();
       return true;
     },
+    syncFollowers(surfaceId) {
+      if (!gesture) return;
+      gesture.surfaceId = surfaceId;
+      gesture.follow?.();
+    },
     commit() {
       if (!gesture) return false;
       const entry = gesture;
@@ -106,6 +123,9 @@ export function createTransformActions({
         history.clear();
         return false;
       }
+      entry.follow?.();
+      if (entry.surfaceId || !entry.start.equals(entry.object.position))
+        desks?.placed(entry.object, entry.surfaceId);
       return history.commit();
     },
     cancel() {

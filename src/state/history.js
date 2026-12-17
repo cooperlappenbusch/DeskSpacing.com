@@ -22,6 +22,7 @@ export const sameArray = (left, right) =>
 
 export const sameValues = (left, right) =>
   samePose(left.pose, right.pose) &&
+  sameArray(left.deck ?? [], right.deck ?? []) &&
   sameTabletop(left.config, right.config) &&
   ['position', 'rotation', 'scale', 'dimensions'].every((key) =>
     sameArray(left[key] || [], right[key] || []),
@@ -34,6 +35,7 @@ export function captureValues(object, factory) {
     rotation: object.rotation.toArray(),
     scale: object.scale.toArray(),
     pose: readPose(object),
+    deck: rig?.deck?.slice(),
     panels: rig && Array.from(rig.mounts.values(), (mount) => mount.panel),
     config: readTabletop(object),
     dimensions: factory?.primitiveDimensions?.(object) || null,
@@ -193,6 +195,7 @@ export function createHistory({
           const rig = articulationOf(object);
           if (rig) {
             applyPose(rig, values.pose);
+            if (values.deck) rig.deck = values.deck.slice();
             let i = 0;
             for (const mount of rig.mounts.values())
               setPanel(mount, values.panels[i++]);

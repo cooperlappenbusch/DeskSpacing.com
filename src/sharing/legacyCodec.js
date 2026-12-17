@@ -3,6 +3,7 @@ import {
   encodePose,
   migrateModel,
   validatePose,
+  validateDecks,
 } from './poseCodec.js';
 import { validateTabletop } from '../catalog/tabletops.js';
 import { materialById } from '../catalog/materials.js';
@@ -36,7 +37,7 @@ function vector(value, label) {
   return values;
 }
 
-export function validateRecords(records) {
+export function validateRecords(records, { partial = false } = {}) {
   if (!Array.isArray(records) || records.length > limits.objects)
     invalid('too many objects');
   for (const record of records) {
@@ -96,6 +97,7 @@ export function validateRecords(records) {
     if (type.includes('Desk') && !Object.hasOwn(deskOffsets, product))
       invalid('desk');
   }
+  if (!partial) validateDecks(records);
   return records;
 }
 

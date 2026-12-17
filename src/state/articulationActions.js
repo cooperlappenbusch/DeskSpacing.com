@@ -1,3 +1,5 @@
+import { deckOf, heightOf, liftDeck, ownerOf } from './deskActions.js';
+import { importedType } from '../projects/projectRecords.js';
 import { compatiblePanel } from '../catalog/articulations.js';
 import { setPanel } from '../models/mountedPanel.js';
 import { objectToRecord } from '../sharing/sceneRecords.js';
@@ -65,23 +67,45 @@ export function createArticulationActions({
 
   async function duplicate(object) {
     requireRig(object, false);
-    requireCapacity();
-    const record = objectToRecord(object);
+    const originals = [object, ...(deckOf(object) ?? [])];
+    requireCapacity(null, originals.length);
+    const records = originals.map(objectToRecord);
     const generation = state.generation;
-    const copy = await factory.create(record);
-    let stored = false;
+    const copies = [];
+    const controller = new globalThis.AbortController();
+    const unsubscribe = state.subscribeInvalidation(() => controller.abort());
     try {
-      if (generation !== state.generation || !state.has(object)) return null;
-      requireCapacity();
+      for (const [i, record] of records.entries()) {
+        if (record.type === importedType) {
+          record.objectId = globalThis.crypto.randomUUID();
+          copies.push(
+            await factory.createImported(record, {
+              blob: factory.importedFile(originals[i]),
+              signal: controller.signal,
+              allowMissing: true,
+            }),
+          );
+        } else copies.push(await factory.create(record));
+        if (
+          generation !== state.generation ||
+          originals.some((o) => !state.has(o))
+        )
+          return null;
+      }
+      requireCapacity(null, copies.length);
       return edit('Duplicate assembly', () => {
-        state.add(copy, record);
-        stored = true;
+        const [copy, ...members] = copies;
+        copies.forEach((item, index) => state.add(item, records[index]));
+        if (members.length) deckOf(copy).push(...members);
+        const owner = ownerOf(state.objects, object);
+        if (owner) deckOf(owner).push(copy);
         selection.pickEnabled = true;
         selection.pick(copy);
         return copy;
       });
     } finally {
-      if (!stored && !state.has(copy)) factory.dispose(copy);
+      unsubscribe();
+      for (const copy of copies) if (!state.has(copy)) factory.dispose(copy);
     }
   }
   return {
@@ -106,7 +130,9 @@ export function createArticulationActions({
       return edit(
         'Adjust component',
         () => {
+          const before = joint.read();
           joint.set(value);
+          if (rig.deck) liftDeck(object, before);
           updateCables(rig);
           invalidateScene();
           return true;
@@ -117,9 +143,11 @@ export function createArticulationActions({
     reset(object, component) {
       const rig = requireRig(object);
       return edit('Reset adjustments', () => {
+        const before = rig.deck && heightOf(object);
         for (const joint of rig.joints.values())
           if (!component || joint.def.component === component)
             joint.set(joint.def.initial);
+        if (rig.deck) liftDeck(object, before);
         updateCables(rig);
         invalidateScene();
       });

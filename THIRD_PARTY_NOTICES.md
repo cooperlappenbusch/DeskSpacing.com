@@ -192,8 +192,12 @@ Dimension reference: https://support.apple.com/en-au/122211.
 - Creator/rightsholder, original source URLs, licenses, redistribution permission
   and required credits are unverified for the GLBs and their embedded screen
   artwork. Keep these assets tracked for rights verification or replacement.
-- The GLBs retain their supplied bytes and filenames. The planner converts metres
-  to inches at runtime. Catalog JPEGs are Chromium renders of the supplied models.
+- The 10° single-clamp HFTEK model and its catalog render were retired after
+  checking the screen poses on the retained 20° model. Both came from the
+  same batch and have the same unverified rights status.
+- The retained GLBs keep their supplied bytes and filenames. The planner
+  converts metres to inches at runtime. Catalog JPEGs are Chromium renders
+  of the supplied models.
 
 | GLB under `public/models/`                                                               | Render in `public/images/Model thumbnails/` |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
@@ -202,9 +206,19 @@ Dimension reference: https://support.apple.com/en-au/122211.
 | `monitors/setups/dual_pro_display_xdr_ergotron_hx_dual_folded_high_detail_ide_agent.glb` | `dualProDisplayXDRFoldedIDEAgent.jpg`       |
 | `monitors/setups/dual_pro_display_xdr_ergotron_hx_dual_macos_workspace.glb`              | `dualProDisplayXDRMacOSWorkspace.jpg`       |
 | `monitors/setups/hftek_mp230c_n_triple_32_2x27_20deg.glb`                                | `hftekTripleMP230CN.jpg`                    |
-| `monitors/setups/hftek_triple_monitor_stand_v2_refined.glb`                              | `hftekTriple10Deg.jpg`                      |
 | `monitors/setups/hftek_triple_monitor_stand_v3_20deg.glb`                                | `hftekTriple20Deg.jpg`                      |
 | `mousepads/optimum_inspired_soft_grey_deskmat.glb`                                       | `optimumSoftGreyDeskMat.jpg`                |
+
+## Primus Schwerlast frame articulation
+
+The project copies of `desks/ergolutions_primus_schwerlast_black_high_detail.glb`
+and `desks/ergolutions_primus_schwerlast_matte_black_v2.glb` were separated into
+rigid tube stages, plates, seals and fasteners. Concealed tube ends were extended
+for full travel. Existing materials and catalog renders are retained. The source
+and redistribution rights of the original black asset are unverified. The
+matte black asset is from the following batch. Product dimensions from
+[Ergolutions](https://www.ergolutions.de/tische-tischgestelle/tischgestelle/primus-schwerlast/primus-schwerlast-tischgestell)
+do not establish rights to either model.
 
 ## LG UltraFine and Ergotron model additions
 
@@ -213,7 +227,7 @@ Dimension reference: https://support.apple.com/en-au/122211.
 - Creator/rightsholder, original source URLs, licenses, redistribution permission
   and required credits are unverified for the GLBs and embedded screen artwork.
   Keep the assets tracked for rights verification or replacement.
-- The GLBs retain their supplied bytes and filenames. The planner converts metres
+- Except for the Primus frame above, the GLBs retain their supplied bytes and filenames. The planner converts metres
   to inches at runtime. Catalog JPEGs are Chromium renders of the supplied models.
 
 | GLB under `public/models/`                                                      | Render in `public/images/Model thumbnails/` |

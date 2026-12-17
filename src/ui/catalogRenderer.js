@@ -78,7 +78,9 @@ export function renderCatalog(document) {
         document,
         'p',
         'product-hint arm-hint',
-        'Adjustable arm · Lock the base to adjust each monitor.',
+        assemblies[variants[0]]?.frame
+          ? 'Adjustable frame · Lock the feet to set the height and attach a tabletop.'
+          : 'Adjustable arm · Lock the base to adjust each monitor.',
       );
       hint.hidden = !Object.hasOwn(assemblies, variants[0]);
       controls.append(hint);

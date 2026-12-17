@@ -149,3 +149,39 @@ test('picks a panel on the canvas and keeps per-head changes separate from the s
   await page.locator('#resetAssembly').click();
   expect((await snapshot(page))[0].pose.joints).toEqual({});
 });
+
+test('attaches a legacy top and restores standing height, accessories and independent copies', async ({
+  page,
+}) => {
+  await start(
+    page,
+    'FurnitureDeskNoSelect|ikeaGertonBeech|0,28.56,-53,|0,0,0,| Mouse|defaultMouse|9,29.70,-50,|0,0,0,| Furniture|ergolutionsPrimusSchwerlast|0,1,-53,|0,0,0,|',
+  );
+  const input = page.locator('#joint-height');
+  const slider = page.getByRole('slider', { name: 'Frame height slider' });
+  await expect(slider).toHaveAttribute('min', '62');
+  await expect(slider).toHaveAttribute('max', '128');
+  await expect(input).toHaveValue('72');
+  await page.locator('#deskTop').selectOption({ index: 1 });
+  await expect(page.locator('#deskItemCount')).toContainText('(1)');
+  await slider.press('End');
+  await expect(input).toHaveValue('128');
+  await setNumber(page, 'height', 111.5);
+  await expect(page.locator('#surfaceHeight')).toContainText('114.4 cm');
+  const records = await snapshot(page);
+  expect(records[2].pose.deck).toEqual([0, 1]);
+  await page.reload();
+  await ready(page);
+  await expect(input).toHaveValue('111.5');
+  await page.locator('#duplicateAssembly').click();
+  await expect.poll(async () => (await snapshot(page)).length).toBe(6);
+  await page.locator('#resetAssembly').click();
+  await expect(input).toHaveValue('72');
+  const after = await snapshot(page);
+  expect(after.slice(0, 3)).toEqual(records);
+  expect(after[3].pose.deck).toEqual([4, 5]);
+  expect(after[5].position[1]).toBeCloseTo(
+    records[1].position[1] - 395 / 25.4,
+    5,
+  );
+});

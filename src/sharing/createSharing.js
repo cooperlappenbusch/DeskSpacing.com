@@ -1,11 +1,11 @@
 import { importedType } from '../projects/projectRecords.js';
 import { decodeSetup, encodeSetup } from './legacyCodec.js';
-import { objectToRecord } from './sceneRecords.js';
+import { sceneRecords } from './sceneRecords.js';
 import { createShareUrl, readSetupParameter } from './shareUrl.js';
 
 export function createSharing({ state, actions, getLocation }) {
   return {
-    snapshot: () => state.objects.map(objectToRecord),
+    snapshot: (options) => sceneRecords(state.objects, options),
     createLink() {
       const records = this.snapshot();
       if (records.some(({ type }) => type === importedType))

@@ -1,5 +1,5 @@
 const metersToInches = 1 / 0.0254;
-const desktopY = 31.2;
+export const desktopY = 31.2;
 const rearClampZ = -63.5;
 const floorY = 1;
 const gertonBottomY = floorY + 0.7 * metersToInches;
@@ -61,12 +61,15 @@ function desktopLaptop(filename, z = -54) {
   });
 }
 
-function magazinFrbTabletop(filename) {
-  return deskSpacingModel(filename, 'FurnitureDeskNoSelect', [
-    0,
-    gertonBottomY,
-    -53,
-  ]);
+function standaloneTabletop(filename) {
+  return {
+    ...deskSpacingModel(filename, 'FurnitureDeskNoSelect', [
+      0,
+      gertonBottomY,
+      -53,
+    ]),
+    standaloneTop: true,
+  };
 }
 
 function alexDrawerUnit(finish) {
@@ -197,35 +200,27 @@ export const products = {
     desktopY,
     -54,
   ),
-  magazinFrb160x80LightGrey: magazinFrbTabletop('magazin_frb_160x80_hellgrau'),
-  magazinFrb160x80MediumGrey: magazinFrbTabletop(
+  magazinFrb160x80LightGrey: standaloneTabletop('magazin_frb_160x80_hellgrau'),
+  magazinFrb160x80MediumGrey: standaloneTabletop(
     'magazin_frb_160x80_mittelgrau_v2',
   ),
-  magazinFrb160x80Charcoal: magazinFrbTabletop('magazin_frb_160x80_charcoal'),
-  magazinFrb180x80LightGrey: magazinFrbTabletop('magazin_frb_180x80_hellgrau'),
-  magazinFrb180x80MediumGrey: magazinFrbTabletop(
+  magazinFrb160x80Charcoal: standaloneTabletop('magazin_frb_160x80_charcoal'),
+  magazinFrb180x80LightGrey: standaloneTabletop('magazin_frb_180x80_hellgrau'),
+  magazinFrb180x80MediumGrey: standaloneTabletop(
     'magazin_frb_180x80_mittelgrau_v2',
   ),
-  magazinFrb180x80Charcoal: magazinFrbTabletop('magazin_frb_180x80_charcoal'),
-  linoleumTabletop160x80Mushroom: deskSpacingModel(
+  magazinFrb180x80Charcoal: standaloneTabletop('magazin_frb_180x80_charcoal'),
+  linoleumTabletop160x80Mushroom: standaloneTabletop(
     'linoleum_tabletop_160x80_mushroom',
-    'FurnitureDeskNoSelect',
-    [0, gertonBottomY, -53],
   ),
-  linoleumTabletop160x80Olive: deskSpacingModel(
+  linoleumTabletop160x80Olive: standaloneTabletop(
     'linoleum_tabletop_160x80_olive',
-    'FurnitureDeskNoSelect',
-    [0, gertonBottomY, -53],
   ),
-  linoleumTabletop180x80Mushroom: deskSpacingModel(
+  linoleumTabletop180x80Mushroom: standaloneTabletop(
     'linoleum_tabletop_180x80_mushroom',
-    'FurnitureDeskNoSelect',
-    [0, gertonBottomY, -53],
   ),
-  linoleumTabletop180x80PebbleGrey: deskSpacingModel(
+  linoleumTabletop180x80PebbleGrey: standaloneTabletop(
     'linoleum_tabletop_180x80_pebble_grey',
-    'FurnitureDeskNoSelect',
-    [0, gertonBottomY, -53],
   ),
   samsungOdysseyNeoG957HxLeftScreenOn: deskSpacingRaisedClamp(
     'samsung_odyssey_neo_g9_57_hx_left_screen_on',
@@ -255,11 +250,7 @@ export const products = {
     [19, desktopY, -52],
     { deskRelative: true },
   ),
-  ikeaGertonBeech: deskSpacingModel(
-    'ikea_gerton_beech_155x75',
-    'FurnitureDeskNoSelect',
-    [0, gertonBottomY, -53],
-  ),
+  ikeaGertonBeech: standaloneTabletop('ikea_gerton_beech_155x75'),
   blackStandingDeskFrame: deskSpacingModel(
     'standing_desk_frame_black',
     'Furniture',
@@ -394,11 +385,6 @@ export const products = {
   dualProDisplayXDRMacOSWorkspace: deskSpacingClamp(
     'dual_pro_display_xdr_ergotron_hx_dual_macos_workspace',
     -17.5,
-  ),
-  hftekTriple10Deg: deskSpacingClamp(
-    'hftek_triple_monitor_stand_v2_refined',
-    0,
-    0.035 * metersToInches,
   ),
   hftekTriple20Deg: deskSpacingClamp(
     'hftek_triple_monitor_stand_v3_20deg',

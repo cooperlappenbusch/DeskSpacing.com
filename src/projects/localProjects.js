@@ -1,4 +1,4 @@
-import { objectToRecord } from '../sharing/sceneRecords.js';
+import { sceneRecords } from '../sharing/sceneRecords.js';
 import { decodeSetup } from '../sharing/legacyCodec.js';
 import { importedType, validateProjectRecords } from './projectRecords.js';
 import { createProjectStorage } from './projectStorage.js';
@@ -30,11 +30,11 @@ export function createLocalProjects({
       await ready;
       checkAvailable();
       validateId(id);
-      const records = [];
+      const objects = state.objects;
+      const records = sceneRecords(objects);
       const files = new Map();
-      for (const object of state.objects) {
-        const record = objectToRecord(object);
-        records.push(record);
+      for (const [index, object] of objects.entries()) {
+        const record = records[index];
         if (record.type === importedType && record.asset.kind === 'local') {
           const blob = factory.importedFile(object);
           if (blob) files.set(record.asset.id, blob);

@@ -858,8 +858,7 @@ test('catalog options preview and load different monitor configurations and pres
     [
       'HFTEK Triple Monitor Setup',
       [
-        ['hftekTriple10Deg', 'Single clamp · 10° inward'],
-        ['hftekTriple20Deg', 'Single clamp · 20° inward'],
+        ['hftekTriple20Deg', 'Single clamp · Adjustable'],
         ['hftekTripleMP230CN', 'MP230C-N dual clamp · 20° inward'],
       ],
     ],
@@ -890,10 +889,10 @@ test('catalog options preview and load different monitor configurations and pres
       .toContain(product);
   }
   const before = await snapshot(page);
-  expect(before).toHaveLength(12);
+  expect(before).toHaveLength(11);
   await page.locator('#saveModalButton').click();
   await page.goto(await page.locator('#customLinkForm').inputValue());
-  await ready(page, 12);
+  await ready(page, 11);
   expect(await snapshot(page)).toEqual(before);
 });
 

@@ -391,12 +391,12 @@ export const cards = [
     'blackStandingDeskFrame',
     'desks',
     'Black Standing Desk Frame',
-    '53.35" W × 25.59" D × 27.56" H',
+    '53.35" W × 25.59" D · 40–75 cm frame height (provisional)',
   ),
   deskSpacingOptionsCard(
     'desks',
     'Ergolutions Primus Schwerlast Frame',
-    '59.06" W × 31.50" D × 28.35" H',
+    '59.06" W × 31.50" D · 62–128 cm frame height',
     [
       ['ergolutionsPrimusSchwerlast', 'Original black'],
       ['ergolutionsPrimusSchwerlastMatteBlack', 'Matte black'],
@@ -551,8 +551,7 @@ export const cards = [
     'HFTEK Triple Monitor Setup',
     '32" center · Two 27" side displays',
     [
-      ['hftekTriple10Deg', 'Single clamp · 10° inward'],
-      ['hftekTriple20Deg', 'Single clamp · 20° inward'],
+      ['hftekTriple20Deg', 'Single clamp · Adjustable'],
       ['hftekTripleMP230CN', 'MP230C-N dual clamp · 20° inward'],
       [
         'hftekTieFighter15Deg',
@@ -561,7 +560,7 @@ export const cards = [
       ],
       [
         'hftekTieFighter25Deg',
-        'TIE Fighter · 25° inward · Screens on',
+        'TIE Fighter · 25° inward · Extended heads · Screens on',
         'Model thumbnails/tie_fighter_32_27_25deg.jpg',
       ],
       [

@@ -1,3 +1,4 @@
+import { deckOf } from '../state/deskActions.js';
 import { createSnappingResolver } from '../snapping/resolveSnapping.js';
 import {
   createObjectFootprints,
@@ -43,7 +44,9 @@ export function bindSnapping({
       origin: object.getWorldPosition(object.position.clone()),
       acquiredAxes: [],
       signatures: new Map(),
-      nearbyObjects: state.objects.filter((other) => other !== object),
+      nearbyObjects: state.objects.filter(
+        (other) => other !== object && !deckOf(object)?.includes(other),
+      ),
     };
     if (controls.mode === 'translate') {
       magneticContext(object);
@@ -254,6 +257,7 @@ export function bindSnapping({
       gesture.gridCell = null;
       gesture.magneticLock = null;
     }
+    transforms.syncFollowers?.(gesture.surfaceLock);
     onGuidance(
       result.guidance,
       bypass && controls.mode === 'translate' && snapping.configuration.enabled,

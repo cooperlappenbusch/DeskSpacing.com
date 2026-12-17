@@ -1,3 +1,4 @@
+import { validateDecks } from '../sharing/poseCodec.js';
 import { limits, validateRecords } from '../sharing/legacyCodec.js';
 import { modelFormat, remoteModelSource } from '../models/importSource.js';
 
@@ -16,7 +17,7 @@ export function validateProjectRecords(records) {
   const sources = new Map();
   for (const record of records) {
     if (record?.type !== importedType) {
-      validateRecords([record]);
+      validateRecords([record], { partial: true });
       continue;
     }
     const { objectId, asset, position, rotation, scale } = record;
@@ -73,5 +74,6 @@ export function validateProjectRecords(records) {
       ),
     );
   }
+  validateDecks(records);
   return records;
 }
