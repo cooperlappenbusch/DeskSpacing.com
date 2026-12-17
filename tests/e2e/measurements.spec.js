@@ -78,38 +78,36 @@ test('converts all inputs and annotations without scene or draft drift; persists
     );
   });
   const before = await snapshot(page);
-  await options(page, 'referenceBox', 'shapes');
-  await page.locator('#referenceBoxL').fill('39.37007874015748');
+  await options(page, 'customDesk', 'desks');
+  await page.locator('#customDeskL').fill('39.37007874015748');
   for (let i = 0; i < 10; i++) {
     await unit.getByText('CM', { exact: true }).click();
-    await expect(page.locator('#referenceBoxL')).toHaveValue('100');
+    await expect(page.locator('#customDeskL')).toHaveValue('100');
     await unit.getByText('IN', { exact: true }).click();
-    await expect(page.locator('#referenceBoxL')).toHaveValue('39.37');
+    await expect(page.locator('#customDeskL')).toHaveValue('39.37');
   }
   await unit.getByText('CM', { exact: true }).click();
   await expect(page.locator('#customDeskW')).toHaveValue('80');
-  await expect(page.locator('#referenceSphereRadius')).toHaveValue('2.54');
-  await expect(page.locator('#referenceBoxL')).toHaveAttribute('max', '25400');
-  await expect(page.locator('#referenceBoxL')).toHaveAttribute('step', 'any');
-  await expect(page.locator('label[for="referenceBoxL"]')).toContainText(
-    '(cm)',
-  );
+  await expect(page.locator('#customDeskL')).toHaveAttribute('max', '25400');
+  await expect(page.locator('#customDeskL')).toHaveAttribute('step', 'any');
+  await expect(page.locator('label[for="customDeskL"]')).toContainText('(cm)');
   await expect(page.locator('#small16x9MonitorForm option').first()).toHaveText(
     '55.88 cm',
   );
   await expect(page.locator('#small16x9MonitorForm')).toHaveValue('22');
   await expect(page.locator('#selectionVariation')).toContainText('71.12 cm');
   expect(await snapshot(page)).toEqual(before);
-  await page
-    .locator('[data-product="referenceBox"]:not([data-replace])')
-    .click();
+  await page.locator('[data-product="customDesk"]').click();
   await expect
-    .poll(async () => (await snapshot(page)).length)
-    .toBe(before.length + 1);
-  expect((await snapshot(page)).at(-1).dimensions[0]).toBe(39.37007874015748);
+    .poll(
+      async () =>
+        (await snapshot(page)).find((r) => r.product === 'customDesk')
+          ?.dimensions[0],
+    )
+    .toBe(39.37007874015748);
   await page.reload();
   await expect(unit.getByRole('radio', { name: 'Centimeters' })).toBeChecked();
-  await expect(page.locator('#referenceBoxL')).toHaveValue('2.54');
+  await expect(page.locator('#customDeskL')).toHaveValue('160');
 });
 
 test('unit selector fits the toolbar and remains usable with disabled storage', async ({
@@ -155,25 +153,23 @@ test('unit selector fits the toolbar and remains usable with disabled storage', 
   await unit.screenshot({ path: testInfo.outputPath('toggle-dark.png') });
 });
 
-test('creates and replaces custom shapes in both units, verifies actual bounds, and restores existing links', async ({
+test('creates and replaces custom desks in both units, verifies actual bounds, and restores existing links', async ({
   page,
 }) => {
   await start(page, 'mainApp.html?customSetup=%5B%20%5D');
   const unit = page.locator('#measurementUnit');
   await unit.getByText('CM', { exact: true }).click();
-  await options(page, 'referenceBox', 'shapes');
+  await options(page, 'customDesk', 'desks');
   for (const [axis, value] of [
     ['L', '30'],
     ['W', '20'],
     ['H', '10'],
   ])
-    await page.locator(`#referenceBox${axis}`).fill(value);
-  await page
-    .locator('[data-product="referenceBox"]:not([data-replace])')
-    .click();
+    await page.locator(`#customDesk${axis}`).fill(value);
+  await page.locator('[data-product="customDesk"]').click();
   await expect.poll(async () => (await snapshot(page)).length).toBe(1);
   const box = (await snapshot(page))[0];
-  expect(box.dimensions).toEqual([30 / 2.54, 20 / 2.54, 10 / 2.54]);
+  expect(box.dimensions).toEqual([30 / 2.54, 10 / 2.54, 20 / 2.54]);
   const bounds = await page.evaluate(async () => {
     const { app } = await import(
       new URL('./src/main.js', window.location.href)
@@ -192,25 +188,17 @@ test('creates and replaces custom shapes in both units, verifies actual bounds, 
     return size.toArray();
   });
   bounds.forEach((value, index) =>
-    expect(value * 2.54).toBeCloseTo([30, 20, 10][index], 4),
+    expect(value * 2.54).toBeCloseTo([30, 10, 20][index], 4),
   );
   const moved = await snapshot(page);
   await unit.getByText('IN', { exact: true }).click();
   expect(await snapshot(page)).toEqual(moved);
-  await page.locator('#referenceBoxL').fill('12');
-  await page.locator('[data-product="referenceBox"][data-replace]').click();
+  await page.locator('#customDeskL').fill('12');
+  await page.locator('[data-product="customDesk"]').click();
   await expect
     .poll(async () => (await snapshot(page))[0].dimensions[0])
     .toBe(12);
-  expect((await snapshot(page))[0].position[0]).toBe(12);
   await unit.getByText('CM', { exact: true }).click();
-  await options(page, 'referenceSphere', 'shapes');
-  await page.locator('#referenceSphereRadius').fill('10');
-  await page
-    .locator('[data-product="referenceSphere"]:not([data-replace])')
-    .click();
-  await expect.poll(async () => (await snapshot(page)).length).toBe(2);
-  expect((await snapshot(page))[1].dimensions).toEqual([10 / 2.54, -1, -1]);
   const saved = await snapshot(page);
   const link = await page.evaluate(async () =>
     (

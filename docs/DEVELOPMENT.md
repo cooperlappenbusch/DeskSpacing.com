@@ -322,12 +322,24 @@ Publish only `dist/` on an HTTPS static host with support for large model files,
 either at the domain root or beneath a project path. Preserve the HTML routes,
 relative asset paths, case, spaces and notices. Serve missing assets with an
 HTTP error so clients can report failed loads. The build emits `.nojekyll`.
-CI verifies the build and uploads failure reports. It has no deployment job.
+CI verifies the build and uploads failure reports. A separate Pages workflow
+deploys on pushes to `master` or manual dispatch. Both workflows check file
+bytes against the [1 GB site limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+The December 2026 cleanup measured about 754 MB before archive compression.
+Confirm the redistribution evidence in the notices before publication.
 
-Before publication, confirm the redistribution evidence in the notices and
-verify the chosen host's routing and headers on staging. CI checks the
-distribution against the 1 GB published-site limit. The asset cleanup measured
-approximately 873 MB. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+Some keyboard finishes and LG and Samsung screen variants share external
+geometry. Keep each GLB and its relative `.bin` URLs together when changing a
+mount. The audit counts shared buffers once. The browser suite loads each
+available catalog entry through the production loader under a project path.
+Originals for the losslessly repacked assets are in commit `5900cda`.
+The BenQ ScreenBar, Mac Studio and Pro Display XDR require the modern loader
+with Meshopt and WebP support. Keep the classic planners on compatible assets.
+
+Old links and projects can still display their procedural boxes and spheres.
+The catalog no longer offers them. The book, both legacy lamps and assembled
+ALEX desks are skipped during restore. Reindex standing desk attachments after
+filtering because the wire format stores positions in the records array.
 
 ## Profile rendering
 

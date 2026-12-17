@@ -75,51 +75,37 @@ async function chooseUnit(page, unit) {
     .click();
 }
 
-test('complete cm-to-inch edit flow preserves untouched precision through save, reload and duplicate creation', async ({
+test('complete cm-to-inch edit flow preserves untouched precision through save, reload', async ({
   page,
 }) => {
   await start(page);
   await chooseUnit(page, 'cm');
-  await page.locator('#catalogCategory').selectOption('shapes');
-  await page.locator('[data-options="referenceBox"]').click();
+  await page.locator('#catalogCategory').selectOption('desks');
+  await page.locator('[data-options="customDesk"]').click();
   for (const [axis, value] of [
     ['L', '30'],
     ['W', '20'],
     ['H', '10'],
   ])
-    await page.locator(`#referenceBox${axis}`).fill(value);
-  await page
-    .locator('[data-product="referenceBox"]:not([data-replace])')
-    .click();
+    await page.locator(`#customDesk${axis}`).fill(value);
+  await page.locator('[data-product="customDesk"]').click();
   await frameSelection(page);
-  await labels(page, [30, 20, 10]);
+  await labels(page, [30, 10, 20]);
   await chooseUnit(page, 'in');
-  await labels(page, [11.81, 7.87, 3.94], 'in');
-  await expect(page.locator('#referenceBoxW')).toHaveValue('7.87');
-  await page.locator('#referenceBoxL').fill('12');
-  await page.locator('[data-product="referenceBox"][data-replace]').click();
-  await labels(page, [12, 7.87, 3.94], 'in');
+  await labels(page, [11.81, 3.94, 7.87], 'in');
+  await expect(page.locator('#customDeskW')).toHaveValue('7.87');
+  await page.locator('#customDeskL').fill('12');
+  await page.locator('[data-product="customDesk"]').click();
+  await labels(page, [12, 3.94, 7.87], 'in');
   await chooseUnit(page, 'cm');
-  await labels(page, [30.48, 20, 10]);
-  await expect(page.locator('#referenceBoxL')).toHaveValue('30.48');
-  await expect(page.locator('#referenceBoxW')).toHaveValue('20');
-  await expect(page.locator('#referenceBoxH')).toHaveValue('10');
+  await labels(page, [30.48, 10, 20]);
+  await expect(page.locator('#customDeskL')).toHaveValue('30.48');
+  await expect(page.locator('#customDeskW')).toHaveValue('20');
+  await expect(page.locator('#customDeskH')).toHaveValue('10');
   for (let i = 0; i < 5; i++) {
     await chooseUnit(page, 'in');
     await chooseUnit(page, 'cm');
   }
-  await page
-    .locator('[data-product="referenceBox"]:not([data-replace])')
-    .click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        async () =>
-          (await import(new URL('./src/main.js', window.location.href))).app
-            .state.objects.length,
-      ),
-    )
-    .toBe(2);
   await page.locator('#saveModalButton').click();
   const link = await page.locator('#customLinkForm').inputValue();
   const saved = await page.evaluate(async () =>
@@ -128,8 +114,7 @@ test('complete cm-to-inch edit flow preserves untouched precision through save, 
     ).app.sharing.snapshot(),
   );
   expect(saved.map((record) => record.dimensions)).toEqual([
-    [12, 20 / 2.54, 10 / 2.54],
-    [12, 20 / 2.54, 10 / 2.54],
+    [12, 10 / 2.54, 20 / 2.54],
   ]);
   await start(page, link);
   await expect(page.getByRole('radio', { name: 'Centimeters' })).toBeChecked();
@@ -144,11 +129,10 @@ test('complete cm-to-inch edit flow preserves untouched precision through save, 
     const { app } = await import(
       new URL('./src/main.js', window.location.href)
     );
-    app.selection.pick(app.state.objects[1]);
-    app.actions.remove(app.state.objects[0]);
+    app.selection.pick(app.state.objects[0]);
   });
   await frameSelection(page);
-  await labels(page, [30.48, 20, 10]);
+  await labels(page, [30.48, 10, 20]);
 });
 
 test('Dimensions toggle hides lines and labels across selection and unit changes, with keyboard support', async ({
@@ -199,11 +183,14 @@ test('Dimensions toggle hides lines and labels across selection and unit changes
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(toggle).toBeVisible();
-    const bounds = await toggle.boundingBox();
-    expect(bounds.x).toBeGreaterThanOrEqual(0);
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-    const reset = await page.locator('#resetCameraButton').boundingBox();
-    expect(bounds.y + bounds.height).toBeLessThan(reset.y);
+    // The responsive layout settles on the next resize observer callback.
+    await expect(async () => {
+      const bounds = await toggle.boundingBox();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      const reset = await page.locator('#resetCameraButton').boundingBox();
+      expect(bounds.y + bounds.height).toBeLessThan(reset.y);
+    }).toPass({ timeout: 3000 });
     await page.screenshot({
       path: testInfo.outputPath(`dimensions-toggle-${width}.png`),
     });
@@ -215,20 +202,18 @@ test('custom inputs produce accurate W/D/H; units, movement, rotation and resizi
 }, testInfo) => {
   await start(page);
   await chooseUnit(page, 'cm');
-  await page.locator('#catalogCategory').selectOption('shapes');
-  await page.locator('[data-options="referenceBox"]').click();
+  await page.locator('#catalogCategory').selectOption('desks');
+  await page.locator('[data-options="customDesk"]').click();
   for (const [axis, value] of [
     ['L', '30'],
     ['W', '20'],
     ['H', '10'],
   ])
-    await page.locator(`#referenceBox${axis}`).fill(value);
-  await page
-    .locator('[data-product="referenceBox"]:not([data-replace])')
-    .click();
-  await expect(page.locator('#selectionTitle')).toHaveText('Box');
+    await page.locator(`#customDesk${axis}`).fill(value);
+  await page.locator('[data-product="customDesk"]').click();
+  await expect(page.locator('#selectionTitle')).toContainText('Custom Desk');
   await frameSelection(page);
-  await labels(page, [30, 20, 10]);
+  await labels(page, [30, 10, 20]);
   await page.screenshot({ path: testInfo.outputPath('custom-box-cm.png') });
   const before = await page.evaluate(async () =>
     (
@@ -240,7 +225,7 @@ test('custom inputs produce accurate W/D/H; units, movement, rotation and resizi
     .first()
     .getAttribute('d');
   await chooseUnit(page, 'in');
-  await labels(page, [11.81, 7.87, 3.94], 'in');
+  await labels(page, [11.81, 3.94, 7.87], 'in');
   expect(
     await page.evaluate(async () =>
       (
@@ -258,7 +243,7 @@ test('custom inputs produce accurate W/D/H; units, movement, rotation and resizi
     object.rotation.set(0.2, 0.7, 0.1);
     app.view.transformControls.dispatchEvent({ type: 'objectChange' });
   });
-  await labels(page, [30, 20, 10]);
+  await labels(page, [30, 10, 20]);
   await expect(
     page.locator('.dimension-annotations path').first(),
   ).not.toHaveAttribute('d', path);
@@ -269,10 +254,10 @@ test('custom inputs produce accurate W/D/H; units, movement, rotation and resizi
     app.selection.pickedObject.children[0].geometry.scale(2, 1, 1);
     app.view.invalidateScene();
   });
-  await labels(page, [60, 20, 10]);
-  await page.locator('#referenceBoxL').fill('40');
-  await page.locator('[data-product="referenceBox"][data-replace]').click();
-  await labels(page, [40, 20, 10]);
+  await labels(page, [60, 10, 20]);
+  await page.locator('#customDeskL').fill('40');
+  await page.locator('[data-product="customDesk"]').click();
+  await labels(page, [40, 10, 20]);
 });
 
 test('predefined geometry, authored orientation and imported scale produce reliable dimensions', async ({

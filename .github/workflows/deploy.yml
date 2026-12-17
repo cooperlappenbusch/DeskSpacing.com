@@ -38,6 +38,16 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check GitHub Pages build size
+        shell: bash
+        run: |
+          find dist -type f -printf '%s\n' | awk '
+            { bytes += $1 }
+            END {
+              printf "dist: %.0f bytes (GitHub Pages limit: 1000000000)\n", bytes
+              exit (bytes > 1000000000)
+            }'
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 

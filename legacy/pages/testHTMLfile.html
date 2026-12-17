@@ -212,19 +212,14 @@
     </div>
     <script src="three.min.js"></script>
     <script src="OrbitControls.js"></script>
-    <!--<script src="./three/examples/jsm/controls/DragControls.js"></script>-->
     <script src="GLTFLoader.js"></script>
     <script src="three/examples/js/controls/DragControls.js"></script>
     <script src="three/examples/js/controls/TransformControls.js"></script>
-    <script src="three/examples/js/loaders/DRACOLoader.js"></script>
     <script>
         //import * as THREE from './three';
         var controls, dragControls, transformControls;
         var scene = new THREE.Scene();
 
-        //var dracoLoader = new DRACOLoader();
-        //dracoLoader.setDecoderPath('/examples/js/libs/draco/');
-        //loader.setDRACOLoader(dracoLoader);
         var myCanvas = document.getElementById("threeCanvas");
         var rightSideContainer = document.getElementById("rightSideContainer");
         var camera = new THREE.PerspectiveCamera(75, myCanvas.clientWidth / myCanvas.clientHeight, 0.1, 1000);

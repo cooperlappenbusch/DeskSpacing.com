@@ -38,7 +38,6 @@ export const families = {
   TKLKeyboard: { preview: true },
   deskSpacingSpeaker: {},
   studioMonitorSpeaker: {},
-  alexDesk: {},
   bekantLShaped: {},
   linnmonDesk: {},
 };

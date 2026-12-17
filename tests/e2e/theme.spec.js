@@ -442,19 +442,18 @@ for (const colorScheme of ['light', 'dark']) {
     expect(menu.y + menu.height).toBeLessThanOrEqual(568);
     await page.keyboard.press('Escape');
     await page.locator('#openLibrary').click();
-    await page.locator('#catalogCategory').selectOption('shapes');
-    await page.locator('[data-options="referenceBox"]').click();
-    await page.locator('#referenceBoxL').fill('-2');
-    await page
-      .locator('[data-product="referenceBox"]:not([data-replace])')
-      .click();
-    await expect(page.locator('#referenceBoxError')).toBeVisible();
-    await expect(page.locator('#referenceBoxError')).toHaveCSS(
+    await page.locator('#catalogCategory').selectOption('desks');
+    await page.locator('[data-options="customDesk"]').click();
+    await page.locator('#customDeskL').fill('-2');
+    await page.locator('[data-product="customDesk"]').click();
+    await expect(page.locator('#customDeskError')).toBeVisible();
+    await expect(page.locator('#customDeskError')).toHaveCSS(
       'background-color',
       colorScheme === 'dark' ? 'rgb(71, 45, 41)' : 'rgb(255, 243, 240)',
     );
+    await page.locator('[data-options="customDesk"]').click();
     const fallback = page.locator(
-      '[data-card="referenceBox"] .thumbnail-fallback',
+      '[data-card="customDesk"] .thumbnail-fallback',
     );
     await expect(fallback).toBeVisible();
     await expect(fallback).toHaveCSS(

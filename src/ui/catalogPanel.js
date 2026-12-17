@@ -7,7 +7,6 @@ import { families, resolveProduct } from '../catalog/configuration.js';
 export function readProductChoice(element, document, readInches) {
   const { product, productSelect, family, replace } = element.dataset;
   const value = (id) => document.getElementById(id).value;
-  const dimension = (id) => readInches(document.getElementById(id));
   const options = { replace: replace === 'true' };
   let id = productSelect ? value(productSelect) : product;
   if (family) {
@@ -18,13 +17,6 @@ export function readProductChoice(element, document, readInches) {
   }
   if (id === 'customDesk') {
     Object.assign(options, readTabletopDraft(document, readInches));
-  } else if (id === 'referenceBox') {
-    // Legacy inputs map L/W/H to Three.js width/height/depth (in inches).
-    options.dimensions = ['L', 'W', 'H'].map((axis) =>
-      dimension(`${id}${axis}`),
-    );
-  } else if (id === 'referenceSphere') {
-    options.dimensions = [dimension(`${id}Radius`), -1, -1];
   }
   return { product: id, options };
 }

@@ -37,19 +37,18 @@ test('all categories filter locally; variation search retains choices and scene'
   const before = await page.evaluate(() => window.planner.sharing.createLink());
   const categoryCounts = {
     desks: 11,
-    monitors: 19,
-    'multi-monitor': 6,
-    keyboards: 6,
+    monitors: 18,
+    'multi-monitor': 7,
+    keyboards: 7,
     mice: 5,
     mousepads: 8,
     audio: 6,
-    laptops: 5,
+    laptops: 6,
     towers: 4,
-    shapes: 2,
     chairs: 3,
-    miscellaneous: 8,
+    miscellaneous: 5,
   };
-  await expect(page.locator('.library-footer')).toContainText('12 categories');
+  await expect(page.locator('.library-footer')).toContainText('11 categories');
   for (const [category, total] of Object.entries(categoryCounts)) {
     await page.locator('#catalogCategory').selectOption(category);
     await expect(page.locator('[data-card]:visible')).toHaveCount(total);
@@ -310,30 +309,30 @@ test('NoSelect identity remains visible and layout waits for a gizmo drag to end
   expect(await count(page)).toBe(5);
 });
 
-test('dimension validation retains input and unequal box axes round-trip through sharing', async ({
+test('dimension validation retains input and unequal tabletop axes round-trip through sharing', async ({
   page,
 }) => {
   await start(page);
-  await options(page, 'referenceBox', 'shapes');
-  const add = page.locator('[data-product="referenceBox"]:not([data-replace])');
-  await page.locator('#referenceBoxL').fill('-2');
+  await options(page, 'customDesk', 'desks');
+  const add = page.locator('[data-product="customDesk"]');
+  await page.locator('#customDeskL').fill('-2');
   await add.click();
-  await expect(page.locator('#referenceBoxL')).toHaveAttribute(
+  await expect(page.locator('#customDeskL')).toHaveAttribute(
     'aria-invalid',
     'true',
   );
-  await expect(page.locator('#referenceBoxL')).toBeFocused();
+  await expect(page.locator('#customDeskL')).toBeFocused();
   expect(await count(page)).toBe(6);
   // Preserve the codec's positive-size range, without inventing a UI minimum.
-  await page.locator('#referenceBoxL').fill('0.0001');
-  await page.locator('#referenceBoxW').fill('7');
-  await page.locator('#referenceBoxH').fill('11');
+  await page.locator('#customDeskL').fill('0.0001');
+  await page.locator('#customDeskW').fill('7');
+  await page.locator('#customDeskH').fill('11');
   await add.click();
-  await expect.poll(() => count(page)).toBe(7);
+  await expect.poll(() => count(page)).toBe(6);
   const record = await page.evaluate(() =>
-    window.planner.sharing.snapshot().find((o) => o.product === 'referenceBox'),
+    window.planner.sharing.snapshot().find((o) => o.product === 'customDesk'),
   );
-  expect(record.dimensions).toEqual([0.0001, 7, 11]);
+  expect(record.dimensions).toEqual([0.0001, 11, 7]);
   await page.locator('#saveModalButton').click();
   const url = await page.locator('#customLinkForm').inputValue();
   await page.goto(url);
@@ -345,9 +344,7 @@ test('dimension validation retains input and unequal box axes round-trip through
   });
   expect(
     await page.evaluate(() =>
-      window.planner.sharing
-        .snapshot()
-        .find((o) => o.product === 'referenceBox'),
+      window.planner.sharing.snapshot().find((o) => o.product === 'customDesk'),
     ),
   ).toEqual(record);
 });

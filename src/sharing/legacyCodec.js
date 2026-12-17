@@ -123,6 +123,42 @@ function encodeTexture({ texture, tabletop }) {
   );
 }
 
+// Retired products have no replacement with the same origin or dimensions.
+const retired = new Set([
+  'alexDesk61',
+  'alexDesk67',
+  'alexDesk79',
+  'regularBook',
+  'basicLamp',
+  'modernLamp',
+]);
+export function migrateRecords(records) {
+  if (records.length > limits.objects) invalid('too many objects');
+  const retained = [];
+  const indices = new Map();
+  for (const [index, record] of records.entries()) {
+    if (retired.has(record?.product) && record.type !== 'ImportedModel')
+      continue;
+    indices.set(index, retained.length);
+    retained.push(migrateModel(record));
+  }
+  if (retained.length === records.length) return retained;
+  // Standing desk attachments are indexes in the original array. Drop retired
+  // accessories without accidentally attaching the next object in their place.
+  return retained.map((record) => {
+    const deck = record?.pose?.deck;
+    if (!Array.isArray(deck)) return record;
+    const remapped = [];
+    for (const [slot, index] of deck.entries()) {
+      if (!Number.isInteger(index) || index < 0 || index >= records.length)
+        invalid('articulation');
+      if (indices.has(index)) remapped.push(indices.get(index));
+      else if (slot === 0) invalid('articulation');
+    }
+    return { ...record, pose: { ...record.pose, deck: remapped } };
+  });
+}
+
 export function decodeSetup(input) {
   if (typeof input !== 'string' || input.length > limits.characters)
     invalid('length');
@@ -160,7 +196,7 @@ export function decodeSetup(input) {
         : {}),
     };
   });
-  return validateRecords(records.map(migrateModel));
+  return validateRecords(migrateRecords(records));
 }
 
 export function encodeSetup(records, marker = '^') {

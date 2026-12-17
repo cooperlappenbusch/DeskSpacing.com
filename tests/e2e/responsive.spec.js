@@ -129,13 +129,13 @@ test('viewport matrix retains canvas, raycasting and reachable panels without ov
       if (!(await page.locator('#libraryPanel').isVisible()))
         await page.locator('#openLibrary').click();
       await expect(page.locator('#libraryPanel')).toBeVisible();
-      await page.locator('#catalogCategory').selectOption('shapes');
-      await page.locator('[data-options="referenceBox"]').click();
-      await page.locator('#referenceBoxL').fill('17');
+      await page.locator('#catalogCategory').selectOption('desks');
+      await page.locator('[data-options="customDesk"]').click();
+      await page.locator('#customDeskL').fill('17');
       await page.locator('#closeLibrary').click();
       await page.locator('#openLibrary').click();
-      await expect(page.locator('#referenceBoxL')).toHaveValue('17');
-      await page.locator('[data-options="referenceBox"]').click();
+      await expect(page.locator('#customDeskL')).toHaveValue('17');
+      await page.locator('[data-options="customDesk"]').click();
       await noOverflow(page);
       await page.screenshot({
         path: testInfo.outputPath(`library-${width}x${height}.png`),
@@ -274,14 +274,12 @@ test('phone errors stay local and preserve forms; empty setup provides guidance'
   await page.setViewportSize({ width: 320, height: 568 });
   await start(page);
   await page.locator('#openLibrary').click();
-  await page.locator('#catalogCategory').selectOption('shapes');
-  await page.locator('[data-options="referenceBox"]').click();
-  await page.locator('#referenceBoxL').fill('-4');
-  await page
-    .locator('[data-product="referenceBox"]:not([data-replace])')
-    .click();
-  await expect(page.locator('#referenceBoxError')).toBeVisible();
-  await expect(page.locator('#referenceBoxL')).toBeFocused();
+  await page.locator('#catalogCategory').selectOption('desks');
+  await page.locator('[data-options="customDesk"]').click();
+  await page.locator('#customDeskL').fill('-4');
+  await page.locator('[data-product="customDesk"]').click();
+  await expect(page.locator('#customDeskError')).toBeVisible();
+  await expect(page.locator('#customDeskL')).toBeFocused();
   await page.route(
     /GLTFs\/mice(?:%20| )and(?:%20| )mousepads\/mouse(?:%20| )2/,
     (route) => route.abort(),
@@ -291,8 +289,8 @@ test('phone errors stay local and preserve forms; empty setup provides guidance'
   await expect(page.locator('#MXMaster3Error')).toBeVisible();
   await expect(page.locator('#libraryPanel')).toBeVisible();
   await expect(page.locator('.planner-feedback')).toBeHidden();
-  await page.locator('#catalogCategory').selectOption('shapes');
-  await expect(page.locator('#referenceBoxL')).toHaveValue('-4');
+  await page.locator('#catalogCategory').selectOption('desks');
+  await expect(page.locator('#customDeskL')).toHaveValue('-4');
   await page.locator('#closeLibrary').click();
   await page.evaluate(() => window.planner.actions.reset());
   await expect(page.locator('.planner-empty')).toBeVisible();
@@ -509,7 +507,7 @@ test('every configurable card fits a short phone sheet and image failures retain
   const ids = await page
     .locator('[data-options]')
     .evaluateAll((nodes) => nodes.map((node) => node.dataset.options));
-  expect(ids).toHaveLength(38);
+  expect(ids).toHaveLength(41);
   const customDesk = page.locator('[data-card="customDesk"]');
   await customDesk.scrollIntoViewIfNeeded();
   await expect(customDesk.locator('.thumbnail-fallback')).toBeVisible();
@@ -526,18 +524,16 @@ test('every configurable card fits a short phone sheet and image failures retain
     await expect(action).toBeInViewport();
     await toggle.click();
   }
-  await page.locator('#catalogCategory').selectOption('shapes');
-  await page.locator('[data-options="referenceBox"]').click();
-  await page.locator('#referenceBoxL').fill('23');
-  await page.locator('#referenceBoxW').fill('7');
-  await page.locator('#referenceBoxH').fill('9');
-  await page
-    .locator('[data-product="referenceBox"]:not([data-replace])')
-    .click();
-  await expect.poll(() => count(page)).toBe(7);
+  await page.locator('#catalogCategory').selectOption('desks');
+  await page.locator('[data-options="customDesk"]').click();
+  await page.locator('#customDeskL').fill('23');
+  await page.locator('#customDeskW').fill('7');
+  await page.locator('#customDeskH').fill('9');
+  await page.locator('[data-product="customDesk"]').click();
+  await expect.poll(() => count(page)).toBe(6);
   await expect(page.locator('#libraryPanel')).toBeHidden();
   await page.locator('#openLibrary').click();
-  await expect(page.locator('#referenceBoxL')).toHaveValue('23');
+  await expect(page.locator('#customDeskL')).toHaveValue('23');
   await expect(page.locator('#closeLibrary')).toBeInViewport();
   await noOverflow(page);
 });

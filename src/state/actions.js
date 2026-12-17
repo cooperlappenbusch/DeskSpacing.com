@@ -1,11 +1,14 @@
 import { createDeskActions, deckOf } from './deskActions.js';
 import { isAccessory, isTabletop } from '../catalog/deskFrames.js';
-import { migrateModel } from '../sharing/poseCodec.js';
 import { baseLocked, samePose } from '../models/articulation.js';
 import { createArticulationActions } from './articulationActions.js';
 import { createRecord, defaults, isDesk } from '../catalog/configuration.js';
 import { deskOffsets, desktopY, products } from '../catalog/products.js';
-import { limits, validateRecords } from '../sharing/legacyCodec.js';
+import {
+  limits,
+  migrateRecords,
+  validateRecords,
+} from '../sharing/legacyCodec.js';
 import { createTransformActions } from './transformActions.js';
 import { createSpacingActions } from './spacingActions.js';
 import { createHistory, sameArray, sameTabletop } from './history.js';
@@ -308,7 +311,7 @@ export function createActions({
   }
 
   async function restore(records) {
-    if (Array.isArray(records)) records = records.map(migrateModel);
+    if (Array.isArray(records)) records = migrateRecords(records);
     validateRecords(records);
     const current = sceneRecords(state.objects);
     if (
@@ -335,7 +338,7 @@ export function createActions({
   }
 
   function restoreProject(records, { files, signal, generation }) {
-    if (Array.isArray(records)) records = records.map(migrateModel);
+    if (Array.isArray(records)) records = migrateRecords(records);
     validateProjectRecords(records);
     return restoreRecords(
       records,

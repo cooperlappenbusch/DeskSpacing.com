@@ -294,7 +294,6 @@ test('surface recognition works with authored imported desk families and both co
     'modernDesk',
     'standingDesk',
     'linnmonDesk39',
-    'alexDesk61',
     'bekantLShapedLeft',
     'bekantLShapedRight',
   ]) {

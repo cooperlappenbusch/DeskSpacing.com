@@ -311,16 +311,14 @@ test('blocked storage remains usable; dimension inputs never quantize to snap sp
   );
   await start(page);
   await enable(page, '5');
-  await page.locator('#catalogCategory').selectOption('shapes');
-  await page.locator('[data-options="referenceBox"]').click();
-  await page.locator('#referenceBoxL').fill('3.123');
-  await page.locator('#referenceBoxW').fill('1.789');
-  await page.locator('#referenceBoxH').fill('2.345');
-  await page
-    .locator('[data-product="referenceBox"]:not([data-replace])')
-    .click();
+  await page.locator('#catalogCategory').selectOption('desks');
+  await page.locator('[data-options="customDesk"]').click();
+  await page.locator('#customDeskL').fill('3.123');
+  await page.locator('#customDeskW').fill('1.789');
+  await page.locator('#customDeskH').fill('2.345');
+  await page.locator('[data-product="customDesk"]').click();
   await expect.poll(async () => (await snapshot(page)).length).toBe(1);
-  expect((await snapshot(page))[0].dimensions).toEqual([3.123, 1.789, 2.345]);
+  expect((await snapshot(page))[0].dimensions).toEqual([3.123, 2.345, 1.789]);
 });
 
 test('pointer cancellation ends the gesture, restores camera controls and settles rendering', async ({

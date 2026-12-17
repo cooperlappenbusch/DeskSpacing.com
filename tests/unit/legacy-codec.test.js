@@ -3,6 +3,7 @@ import {
   decodeSetup,
   encodeSetup,
   limits,
+  migrateRecords,
 } from '../../src/sharing/legacyCodec.js';
 import {
   createShareUrl,
@@ -61,4 +62,37 @@ describe('legacy setup compatibility', () => {
     expect(new URL(url).pathname).toBe('/tools/mainApp.html');
     expect(new URL(url).hash).toBe('');
   });
+});
+
+it('skips retired catalog models and preserves the remaining transforms', () => {
+  expect(
+    decodeSetup(
+      '[ Desk|alexDesk61|0,0,0,|0,0,0,| Misc|regularBook|0,0,0,|0,0,0,| Mouse|defaultMouse|1,2,3,|0,1,0,| ]',
+    ),
+  ).toEqual([
+    {
+      type: 'Mouse',
+      product: 'defaultMouse',
+      position: [1, 2, 3],
+      rotation: [0, 1, 0],
+    },
+  ]);
+});
+
+it('remaps standing desk attachments after retiring a lamp and a desk', () => {
+  const pose = { locked: false, joints: {}, mounts: {}, deck: [2, 3, 4] };
+  const records = [
+    'alexDesk79',
+    'blackStandingDeskFrame',
+    'customDesk',
+    'basicLamp',
+    'defaultMouse',
+  ].map((product) => ({ product }));
+  records[1].pose = pose;
+  const restored = migrateRecords(records);
+  expect(restored[0].pose.deck.map((i) => restored[i].product)).toEqual([
+    'customDesk',
+    'defaultMouse',
+  ]);
+  expect(pose.deck).toEqual([2, 3, 4]);
 });

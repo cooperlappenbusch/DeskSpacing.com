@@ -370,39 +370,26 @@ test('custom desks, primitive dimensions and materials survive sharing and resto
   ).toBe(
     before.find((item) => item.product === 'defaultMouse').position[1] - 0.5,
   );
-  const box = await openProduct(page, 'product', 'referenceBox');
-  await page.locator('#referenceBoxL').fill('5');
-  await page.locator('#referenceBoxW').fill('5');
-  await page.locator('#referenceBoxH').fill('10');
-  await box.click();
-  await expectProduct(page, 'referenceBox');
+  const cup = await openProduct(page, 'product', 'coffeeCup');
+  await cup.click();
+  await expectProduct(page, 'coffeeCup');
   // Input typing must not delete or rotate the selected scene object.
-  await page.locator('#referenceBoxL').focus();
+  await page.locator('#catalogSearch').focus();
   await page.keyboard.press('d');
   await page.keyboard.press('r');
   expect(await records(page)).toHaveLength(7);
   expect(
     await page.evaluate(() => window.planner.view.transformControls.getMode()),
   ).toBe('translate');
-  const sphere = await openProduct(page, 'product', 'referenceSphere');
-  await page.locator('#referenceSphereRadius').fill('2');
-  await sphere.click();
-  await expectProduct(page, 'referenceSphere');
   const expected = await records(page);
   expect(expected.find((item) => item.product === 'customDesk')).toMatchObject({
     dimensions: [50, 1, 20],
     texture: 'italianOak',
   });
-  expect(
-    expected.find((item) => item.product === 'referenceBox'),
-  ).toMatchObject({ dimensions: [5, 5, 10], position: [0, 33.2, -57] });
-  expect(
-    expected.find((item) => item.product === 'referenceSphere'),
-  ).toMatchObject({ dimensions: [2, -1, -1] });
   await page.locator('#saveModalButton').click();
   const link = await page.locator('#customLinkForm').inputValue();
   await page.goto(link);
-  await ready(page, 8);
+  await ready(page, 7);
   expect(await records(page)).toEqual(expected);
   expect(errors).toEqual([]);
 });
@@ -467,9 +454,9 @@ test('the camera orbits and resets; object translation and rotation use the live
   await page.locator('[data-action="reset-camera"]').last().click();
   await expect.poll(cameraPose).toEqual(initialCamera);
 
-  const box = await openProduct(page, 'product', 'referenceBox');
-  await box.click();
-  await expectProduct(page, 'referenceBox');
+  const mousepad = await openProduct(page, 'product', 'QCKMedium');
+  await mousepad.click();
+  await expectProduct(page, 'QCKMedium');
   await page.locator('#threeCanvas').focus();
   // Selection opens a docked inspector. Wait for its ResizeObserver update and
   // the rendered gizmo before projecting a real handle into screen coordinates.
@@ -512,7 +499,7 @@ test('the camera orbits and resets; object translation and rotation use the live
     };
   });
   const original = (await records(page)).find(
-    (item) => item.product === 'referenceBox',
+    (item) => item.product === 'QCKMedium',
   );
   await page.mouse.move(handle.x, handle.y);
   await expect
@@ -522,7 +509,7 @@ test('the camera orbits and resets; object translation and rotation use the live
   await page.mouse.move(handle.x + 45, handle.y, { steps: 12 });
   await page.mouse.up();
   const moved = (await records(page)).find(
-    (item) => item.product === 'referenceBox',
+    (item) => item.product === 'QCKMedium',
   );
   expect(moved.position[0]).not.toBe(original.position[0]);
   // Native movement must refresh the same inspector values as exact edits.
@@ -558,7 +545,7 @@ test('the camera orbits and resets; object translation and rotation use the live
   await page.mouse.move(ring.x + 30, ring.y + 15, { steps: 12 });
   await page.mouse.up();
   const rotated = (await records(page)).find(
-    (item) => item.product === 'referenceBox',
+    (item) => item.product === 'QCKMedium',
   );
   expect(rotated.rotation[1]).not.toBe(original.rotation[1]);
   await expect
@@ -567,13 +554,13 @@ test('the camera orbits and resets; object translation and rotation use the live
     )
     .toBeCloseTo(rotated.rotation[1] * (180 / Math.PI), 6);
   await page.keyboard.press('Control+z');
-  await expect(page.locator('#selectionRotationY')).toHaveValue('0');
+  await expect(page.locator('#selectionRotationY')).toHaveValue('90');
   expect(
-    (await records(page)).find((item) => item.product === 'referenceBox'),
+    (await records(page)).find((item) => item.product === 'QCKMedium'),
   ).toEqual(moved);
   await page.keyboard.press('Control+Shift+z');
   expect(
-    (await records(page)).find((item) => item.product === 'referenceBox'),
+    (await records(page)).find((item) => item.product === 'QCKMedium'),
   ).toEqual(rotated);
 });
 
@@ -590,7 +577,7 @@ test('remaining product categories add and delete through their catalog buttons'
     'modernLaptop13',
     'miniITXTower',
     'simpleChair',
-    'basicLamp',
+    'coffeeCup',
   ]) {
     const button = await openProduct(page, 'product', product);
     await button.click();
@@ -737,7 +724,7 @@ test('model pack desk parts assemble and a dual-monitor setup survives sharing',
     .toContain('ikeaGertonBeech');
 
   await category.selectOption({ label: 'Multi-Monitor Setups' });
-  await expect(page.locator('[data-card]:visible')).toHaveCount(6);
+  await expect(page.locator('[data-card]:visible')).toHaveCount(7);
   await expect(
     page.getByRole('heading', { name: '32″ OLED Panel' }),
   ).toBeHidden();
@@ -871,7 +858,7 @@ test('catalog options preview and load different monitor configurations and pres
     [
       [
         'optimumSoftGreyDeskMat',
-        'Optimum-Inspired Soft Grey Desk Mat · 35.43" × 15.75"',
+        'Optimum-Inspired Soft Grey Desk Mat · 35.43 in × 15.75 in',
       ],
     ],
     { control: 'Size and finish' },
@@ -889,10 +876,10 @@ test('catalog options preview and load different monitor configurations and pres
       .toContain(product);
   }
   const before = await snapshot(page);
-  expect(before).toHaveLength(11);
+  expect(before).toHaveLength(12);
   await page.locator('#saveModalButton').click();
   await page.goto(await page.locator('#customLinkForm').inputValue());
-  await ready(page, 11);
+  await ready(page, 12);
   expect(await snapshot(page)).toEqual(before);
 });
 

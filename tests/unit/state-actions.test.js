@@ -329,7 +329,7 @@ describe('object state and asynchronous actions', () => {
     factory.create
       .mockReturnValueOnce(first.promise)
       .mockReturnValueOnce(second.promise);
-    const older = actions.add('alexDesk61');
+    const older = actions.add('linnmonDesk39');
     const newer = actions.add('standingDesk');
     const stale = new THREE.Group();
     first.resolve(stale);
@@ -369,7 +369,7 @@ describe('object state and asynchronous actions', () => {
       .mockReturnValueOnce(first.promise)
       .mockReturnValueOnce(second.promise);
     const older = actions.add('standingDesk');
-    const newer = actions.add('alexDesk61');
+    const newer = actions.add('linnmonDesk39');
     second.reject(new Error('asset unavailable'));
     await expect(newer).rejects.toThrow('asset unavailable');
     const stale = new THREE.Group();

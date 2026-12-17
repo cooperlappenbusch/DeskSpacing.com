@@ -108,15 +108,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## Apple Pro Display XDR
 
-- Files: `public/models/monitors/apple_pro_display_xdr.glb` and
-  `public/models/monitors/panel-only/apple_pro_display_xdr_no_stand.glb`.
+- File: `public/models/monitors/apple_pro_display_xdr.glb`.
 - Creator: polyman Studio (https://sketchfab.com/Polyman_3D).
 - Source: https://sketchfab.com/3d-models/apple-pro-display-xdr-7e92cfb7c84d41f886c7748be6c567da.
 - License: CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/).
-- Evidence: both files carry the same creator, source and license in
+- Evidence: the file carries the creator, source and license in
   `asset.extras`. The user supplied the original on 2026-10-25.
 - Credit: “Apple Pro Display XDR” by polyman Studio, licensed under CC BY 4.0.
-- Modifications: the panel-only variant was supplied with the stand removed.
+- Modifications: the unused panel-only export was retired.
   The catalog instance converts meters to inches and offsets the stand to the
   desk surface. `public/images/Model thumbnails/apple_pro_display_xdr.jpg` is
   a render of the stand model, with the same attribution and license.
@@ -377,3 +376,12 @@ do not establish rights to either model.
 - The metadata records the dimensional and motion references. The planner uses
   the supplied local axes and height, tilt and roll limits. Individual swivel
   limits use provisional planner offsets. Catalog previews are Chromium renders.
+
+## Storage optimizations
+
+The Mac Studio, Apple Pro Display XDR and BenQ ScreenBar Halo use lossless
+Meshopt encoding and lossless WebP where decoded pixels matched. Legacy
+keyboard colorways, the LG 32U990A-S HX Single and both Samsung Odyssey Neo G9
+57″ configurations share identical geometry in adjacent binary files. The
+credits and rights status of the source models also apply to these resources.
+Original files remain in commit `5900cdaf20865577f287e3cc93bd7e1bfd7216d2`.

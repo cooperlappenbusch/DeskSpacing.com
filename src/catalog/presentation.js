@@ -44,10 +44,6 @@ export const categories = [
     label: 'Computer Towers',
   },
   {
-    id: 'shapes',
-    label: 'Basic Shapes',
-  },
-  {
     id: 'chairs',
     label: 'Chairs',
   },
@@ -829,32 +825,6 @@ export const cards = [
     desk: true,
   },
   {
-    id: 'alexDesk',
-    family: 'alexDesk',
-    category: 'desks',
-    name: 'Alex Desk',
-    thumbnail: 'Model thumbnails/alex desk.jpg',
-    select: {
-      id: 'alexDeskForm',
-      label: 'Size (inches)',
-      options: [
-        {
-          value: '61',
-          label: '40" L x 61" W x 28.7" H',
-        },
-        {
-          value: '67',
-          label: '31" L x 67" W x 28.7" H',
-        },
-        {
-          value: '79',
-          label: '24" L x 79" W x 28.7" H',
-        },
-      ],
-    },
-    desk: true,
-  },
-  {
     id: 'bekantLShaped',
     family: 'bekantLShaped',
     category: 'desks',
@@ -1371,46 +1341,6 @@ export const cards = [
     desk: false,
   },
   {
-    id: 'referenceBox',
-    product: 'referenceBox',
-    category: 'shapes',
-    name: 'Box',
-    thumbnail: 'Model thumbnails/cube primitive.jpg',
-    fields: [
-      {
-        id: 'referenceBoxH',
-        label: 'Length',
-        value: '1',
-      },
-      {
-        id: 'referenceBoxL',
-        label: 'Width',
-        value: '1',
-      },
-      {
-        id: 'referenceBoxW',
-        label: 'Height',
-        value: '1',
-      },
-    ],
-    desk: false,
-  },
-  {
-    id: 'referenceSphere',
-    product: 'referenceSphere',
-    category: 'shapes',
-    name: 'Sphere',
-    thumbnail: 'Model thumbnails/primitive sphere.jpg',
-    fields: [
-      {
-        id: 'referenceSphereRadius',
-        label: 'Radius',
-        value: '1',
-      },
-    ],
-    desk: false,
-  },
-  {
     id: 'modernOfficeChair',
     product: 'modernOfficeChair',
     category: 'chairs',
@@ -1435,37 +1365,11 @@ export const cards = [
     desk: false,
   },
   {
-    id: 'regularBook',
-    product: 'regularBook',
-    category: 'miscellaneous',
-    name: 'Book',
-    thumbnail: 'Model thumbnails/book.jpg',
-    desk: false,
-  },
-  {
     id: 'coffeeCup',
     product: 'coffeeCup',
     category: 'miscellaneous',
     name: 'Coffee Cup',
     thumbnail: 'Model thumbnails/coffee cup.jpg',
-    desk: false,
-  },
-  {
-    id: 'basicLamp',
-    product: 'basicLamp',
-    category: 'miscellaneous',
-    name: 'Basic Lamp',
-    thumbnail: 'Model thumbnails/lamp 1.jpg',
-    description: '8" L x 5" W x 9.7" H',
-    desk: false,
-  },
-  {
-    id: 'modernLamp',
-    product: 'modernLamp',
-    category: 'miscellaneous',
-    name: 'Modern Lamp',
-    thumbnail: 'Model thumbnails/lamp 2.jpg',
-    description: '10.2" L x 4" W x 8.3" H',
     desk: false,
   },
 ];

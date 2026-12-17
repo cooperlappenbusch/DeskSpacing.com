@@ -126,7 +126,7 @@ it('recognizes only catalog desks/floors, excluding hidden meshes, helpers, self
   hidden.children[0].visible = false;
   const helper = box([12, 2, 8], [0, 9, 0], 'standingDesk');
   helper.children[0].userData.snappingIgnore = true;
-  const transparent = box([12, 2, 8], [0, 9, 0], 'alexDesk61');
+  const transparent = box([12, 2, 8], [0, 9, 0], 'linnmonDesk39');
   transparent.children[0].material.opacity = 0;
   const reader = createSurfaceGeometry();
   const prepared = reader.prepare(source, [

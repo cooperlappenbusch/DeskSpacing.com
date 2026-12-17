@@ -13,6 +13,8 @@ test.beforeEach(async ({ page }) => {
 for (const route of ['mainAppMobile.html', 'mainAppOld.html']) {
   for (const [fixture, setup] of Object.entries({
     defaults: null,
+    sharedKeyboard:
+      '[ Misc|regularBook|0,0,0,|0,0,0,| Keyboard|75PercentKeyboardAllWhite|-4,31.35,-50,|0,4.71238898038469,0,| ]',
     ...fixtures,
   })) {
     test(`${route} renders ${fixture} with r116 models and materials`, async ({

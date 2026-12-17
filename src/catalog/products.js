@@ -611,36 +611,6 @@ export const products = {
       metric: '',
     },
   },
-  alexDesk61: {
-    type: 'FurnitureDeskNoSelect',
-    position: [0, 29, -50],
-    rotationY: 4.71238898038469,
-    modelPath: 'GLTFs/desks/alex desks/alex desk - 40Dx61Wx28.7H.glb',
-    dimensions: {
-      imperial: '',
-      metric: '',
-    },
-  },
-  alexDesk67: {
-    type: 'FurnitureDeskNoSelect',
-    position: [0, 29, -50],
-    rotationY: 4.71238898038469,
-    modelPath: 'GLTFs/desks/alex desks/alex desk - 31Dx67Wx28.7H.glb',
-    dimensions: {
-      imperial: '',
-      metric: '',
-    },
-  },
-  alexDesk79: {
-    type: 'FurnitureDeskNoSelect',
-    position: [0, 29, -50],
-    rotationY: 4.71238898038469,
-    modelPath: 'GLTFs/desks/alex desks/alex desk - 24Dx79Wx28.7H.glb',
-    dimensions: {
-      imperial: '',
-      metric: '',
-    },
-  },
   bekantLShapedLeft: {
     type: 'FurnitureDeskNoSelect',
     position: [0, 31, -55],
@@ -1558,16 +1528,6 @@ export const products = {
       metric: '42cm L x 35cm W x 36cm ',
     },
   },
-  regularBook: {
-    type: 'Misc',
-    position: [-70, -22.58, -32],
-    rotationY: 3.141592653589793,
-    modelPath: 'GLTFs/YYadditional decorations/book.glb',
-    dimensions: {
-      imperial: '',
-      metric: '',
-    },
-  },
   coffeeCup: {
     type: 'Misc',
     position: [51, 31.39, -50],
@@ -1587,26 +1547,6 @@ export const products = {
     dimensions: {
       imperial: '7.1" L x 12.5" W x 1.5" H',
       metric: '18cm L x 32cm W x 4cm ',
-    },
-  },
-  basicLamp: {
-    type: 'Misc',
-    position: [30, 31.14, -50],
-    rotationY: 4.71238898038469,
-    modelPath: 'GLTFs/lamps/lamp 1 - 8Dx5Wx9.7H.glb',
-    dimensions: {
-      imperial: '8" L x 5" W x 9.7" H',
-      metric: '20cm L x 13cm W x 25cm ',
-    },
-  },
-  modernLamp: {
-    type: 'Misc',
-    position: [30, 31.150000000000002, -50],
-    rotationY: 4.71238898038469,
-    modelPath: 'GLTFs/lamps/lamp 2 - 10.2Dx4Wx8.3H.glb',
-    dimensions: {
-      imperial: '10.2" L x 4" W x 8.3" H',
-      metric: '26cm L x 10cm W x 21cm ',
     },
   },
   modernOfficeChair: {
@@ -1673,9 +1613,6 @@ export const deskOffsets = {
   linnmonDesk39: 0,
   linnmonDesk47: 0,
   linnmonDesk59: 0,
-  alexDesk61: -1.4,
-  alexDesk67: -1.4,
-  alexDesk79: -1.4,
   bekantLShapedLeft: -0.2,
   bekantLShapedRight: -0.2,
   customDesk: -0.5,

@@ -12,8 +12,6 @@ export const dependencies = {
     'three-legacy/examples/js/controls/DragControls.js',
   'three/examples/js/controls/TransformControls.js':
     'three-legacy/examples/js/controls/TransformControls.js',
-  'three/examples/js/loaders/DRACOLoader.js':
-    'three-legacy/examples/js/loaders/DRACOLoader.js',
   'vendor/popper.min.js': '@popperjs/core/dist/umd/popper.min.js',
   'vendor/bootstrap.min.js': 'bootstrap/dist/js/bootstrap.min.js',
   'vendor/THREE-LICENSE.txt': 'three/LICENSE',
@@ -26,11 +24,18 @@ export const dependencies = {
   'vendor/BOOTSTRAP-LICENSE.txt': 'bootstrap/LICENSE',
 };
 
+function publishable(file) {
+  return !/^(?:\.DS_Store|Thumbs\.db|\._.*)$|\.(?:tmp|bak|blend\d+)$/i.test(
+    path.basename(file),
+  );
+}
+
 export async function copySite(root, outDir) {
   // Planner CSS is owned separately from the retained legacy page themes.
   try {
     await cp(path.join(root, 'src/styles'), path.join(outDir, 'src/styles'), {
       recursive: true,
+      filter: publishable,
     });
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
@@ -47,7 +52,7 @@ export async function copySite(root, outDir) {
     await mkdir(path.dirname(path.join(outDir, target)), { recursive: true });
     await cp(path.join(root, source), path.join(outDir, target), {
       recursive: true,
-      filter: (source) => path.basename(source) !== '.DS_Store',
+      filter: publishable,
     });
   }
   for (const [target, source] of Object.entries(dependencies)) {

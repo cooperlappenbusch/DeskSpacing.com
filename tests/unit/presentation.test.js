@@ -21,7 +21,6 @@ describe('the preserved desktop library', () => {
       'Speakers and Audio Equipment',
       'Laptops',
       'Computer Towers',
-      'Basic Shapes',
       'Chairs',
       'Miscellaneous',
     ]);
@@ -47,8 +46,6 @@ describe('the preserved desktop library', () => {
         ...Object.keys(products).filter(
           (id) => !compatibilityOnly.includes(id),
         ),
-        'referenceBox',
-        'referenceSphere',
       ].sort(),
     );
     expect(describeProduct('small16x9Monitor31NoStand').variation).toBe(
