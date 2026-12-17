@@ -1,0 +1,64 @@
+{
+  "asset": "LG DualUp 28MQ780-B with Ergo stand",
+  "format": "glTF 2.0 binary, meters, front +Z, up +Y",
+  "manufacturer": {
+    "source": "https://www.lg.com/de/monitore/fhd-qhd/28mq780-b/",
+    "motion_source": "https://www.lg.com/de/business/alle-monitore/28mq780-b/",
+    "housing_mm": [481.5, 549.5, 44.9],
+    "resolution": [2560, 2880],
+    "aspect": "16:18",
+    "vesa_mm": [100, 100],
+    "published_motion": {
+      "extension_travel_mm": 210,
+      "swivel_deg": 335,
+      "pivot_ccw_deg": 90,
+      "height_travel_mm": 130,
+      "downward_from_reference_mm": 35,
+      "tilt_deg": [-25, 25]
+    }
+  },
+  "origin": "Clamp above tabletop: X=0,Y=0,Z=0 is top surface plane near rear edge. Clamp geometry extends below Y=0 by design.",
+  "default_pose": "Neutral folded arm; chosen for preview, not manufacturer maximum-height configuration.",
+  "joints": [
+    {
+      "node": "Pivot_HeightSlide",
+      "type": "translation",
+      "local_axis_gltf": [0, 1, 0],
+      "delta_m": [-0.035, 0.095],
+      "limits": "Provisional offset inferred from manufacturer 130 mm total travel and 35 mm downward reference."
+    },
+    {
+      "node": "Pivot_ArmBaseSwivel",
+      "type": "rotation",
+      "local_axis_gltf": [0, 1, 0],
+      "limits": "No individual mechanical stop specification; use collision-aware planner limits."
+    },
+    {
+      "node": "Pivot_ArmElbow",
+      "type": "rotation",
+      "local_axis_gltf": [0, 1, 0],
+      "limits": "No individual mechanical stop specification; use collision-aware planner limits."
+    },
+    {
+      "node": "Pivot_MonitorSwivel",
+      "type": "rotation",
+      "local_axis_gltf": [0, 1, 0],
+      "limits": "Independent yaw; published combined swivel is not per-joint limit."
+    },
+    {
+      "node": "Pivot_MonitorTilt",
+      "type": "rotation",
+      "local_axis_gltf": [1, 0, 0],
+      "delta_deg": [-25, 25]
+    },
+    {
+      "node": "Pivot_MonitorRoll",
+      "type": "rotation",
+      "local_axis_gltf": [0, 0, 1],
+      "delta_deg": [0, 90],
+      "limits": "Counterclockwise when facing the screen."
+    }
+  ],
+  "screen_on_off": "Identical assembly geometry; SCREEN_ACTIVE uses original image texture or matte dark glass.",
+  "approximation": "Reference-based exterior representation, not a CAD scan. Individual arm dimensions, clamp geometry, port pocket position, lettering and fit details estimated. Mount and motion metadata require mapping into DeskSpacing runtime; model does not itself enforce constraints."
+}

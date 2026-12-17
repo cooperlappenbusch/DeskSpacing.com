@@ -91,6 +91,16 @@ function baloloCockpit(finish) {
 
 // Stable IDs, authored origins and asset paths are part of the legacy sharing contract.
 export const products = {
+  lgDualUp28mq780ErgoOff: deskSpacingRaisedClamp(
+    'LG_DualUp_28MQ780_Ergo_Off',
+    0,
+    0.012,
+  ),
+  lgDualUp28mq780ErgoOn: deskSpacingRaisedClamp(
+    'LG_DualUp_28MQ780_Ergo_On',
+    0,
+    0.012,
+  ),
   alienwareAw3926qwFactoryStandScreenOff: deskSpacingMonitor(
     'alienware_aw3926qw_factory_stand_screen_off',
     0,

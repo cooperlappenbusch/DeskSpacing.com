@@ -106,6 +106,24 @@ function deskSpacingOptionsCard(
 export const cards = [
   deskSpacingOptionsCard(
     'monitors',
+    'LG DualUp 28MQ780-B',
+    'Ergo stand · 16:18 display',
+    [
+      [
+        'lgDualUp28mq780ErgoOff',
+        'Screen off',
+        'Model thumbnails/LG_DualUp_28MQ780_Ergo_Off.jpg',
+      ],
+      [
+        'lgDualUp28mq780ErgoOn',
+        'Screen on',
+        'Model thumbnails/LG_DualUp_28MQ780_Ergo_On.jpg',
+      ],
+    ],
+    'Screen',
+  ),
+  deskSpacingOptionsCard(
+    'monitors',
     'Alienware AW3926QW',
     undefined,
     [

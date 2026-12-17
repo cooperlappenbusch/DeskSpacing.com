@@ -367,3 +367,13 @@ do not establish rights to either model.
 - ASUS, ROG, Apple, HFTEK and CalDigit names, design details and stylized
   marks identify the reference products. No trademark permission, third-party
   design license or endorsement has been verified.
+
+## LG DualUp 28MQ780-B with Ergo stand
+
+- Source files supplied on 2026-12-17 include the screen-off and screen-on GLBs
+  and their [articulation metadata](src/catalog/data/LG_DualUp_28MQ780_articulation.json).
+  The on model includes an embedded wallpaper. Authorship, redistribution
+  rights and required credits are unverified.
+- The metadata records the dimensional and motion references. The planner uses
+  the supplied local axes and height, tilt and roll limits. Individual swivel
+  limits use provisional planner offsets. Catalog previews are Chromium renders.

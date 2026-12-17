@@ -139,6 +139,8 @@ const modelUrlsByDirectory = {
   ],
   'monitor-mounts': ['deskspacing-models/ergotron_hx_dual_crossbar_black.glb'],
   monitors: [
+    'deskspacing-models/LG_DualUp_28MQ780_Ergo_Off.glb',
+    'deskspacing-models/LG_DualUp_28MQ780_Ergo_On.glb',
     'deskspacing-models/alienware_aw3926qw_factory_stand_screen_off.glb',
     'deskspacing-models/alienware_aw3926qw_factory_stand_screen_on.glb',
     'deskspacing-models/alienware_aw3926qw_hx_left_screen_off.glb',

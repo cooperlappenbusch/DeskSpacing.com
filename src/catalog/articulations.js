@@ -1,3 +1,5 @@
+import lgDualUpMetadata from './data/LG_DualUp_28MQ780_articulation.json' with { type: 'json' };
+
 // Reviewed, one-based child slots under the authored first root. Distances
 // in the GLB frame are metres. User adjustments are degrees or millimetres.
 const span = (first, last) =>
@@ -868,7 +870,54 @@ const blackFrame = standingFrame(
   },
 );
 
+// The Ergo exports already model the motion as a chain of named local pivots.
+// The sidecar gives no individual swivel stops. Use bounded planner offsets.
+const dualUpControls = {
+  Pivot_HeightSlide: ['height', 'Height', null, 'arm'],
+  Pivot_ArmBaseSwivel: ['shoulder', 'Base swivel', 'height', 'arm', [-45, 45]],
+  Pivot_ArmElbow: ['elbow', 'Elbow swivel', 'shoulder', 'arm', [-30, 55]],
+  Pivot_MonitorSwivel: [
+    'swivel',
+    'Screen swivel',
+    'elbow',
+    'screen',
+    [-45, 45],
+  ],
+  Pivot_MonitorTilt: ['tilt', 'Tilt', 'swivel', 'screen'],
+  Pivot_MonitorRoll: ['roll', 'Rotation', 'tilt', 'screen'],
+};
+const lgDualUp = {
+  count: 3,
+  landmarks: { 1: 'Clamp_Fixed', 2: 'Column_Fixed', 3: 'Pivot_HeightSlide' },
+  components: { arm: 'Ergo arm', screen: 'Monitor' },
+  fixedComponent: 'arm',
+  authoredPivots: true,
+  warning: 'Individual swivel ranges are planner estimates.',
+  joints: lgDualUpMetadata.joints.map((joint) => {
+    const [id, label, parent, component, swivelLimits] =
+      dualUpControls[joint.node];
+    const sliding = joint.type === 'translation';
+    const [min, max] = sliding
+      ? joint.delta_m.map((metres) => Math.round(metres * 1000))
+      : (joint.delta_deg ?? swivelLimits);
+    return {
+      id,
+      label,
+      parent,
+      component,
+      node: joint.node,
+      type: sliding ? 'prismatic' : 'revolute',
+      axis: joint.local_axis_gltf,
+      min,
+      max,
+      initial: 0,
+    };
+  }),
+};
+
 export const assemblies = {
+  lgDualUp28mq780ErgoOff: lgDualUp,
+  lgDualUp28mq780ErgoOn: lgDualUp,
   blackStandingDeskFrame: blackFrame,
   ergolutionsPrimusSchwerlast: primus,
   ergolutionsPrimusSchwerlastMatteBlack: primus,

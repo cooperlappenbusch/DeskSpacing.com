@@ -84,6 +84,36 @@ function createJoint(def, parent, nodes) {
   };
 }
 
+// Resolve the full authored chain before inserting any motion groups.
+function resolvePivots(root, joints) {
+  const pivots = new Map();
+  for (const { id, parent, node } of joints) {
+    const container = parent ? pivots.get(parent) : root;
+    const matches = container?.children.filter(
+      (child) => child.userData.name === node,
+    );
+    if (matches?.length !== 1) return null;
+    pivots.set(id, matches[0]);
+  }
+  return pivots;
+}
+
+function createAuthoredJoint(def, pivot) {
+  // Use the existing motion frame in the pivot's parent coordinates. The
+  // authored node keeps its local transform and all downstream children.
+  return createJoint(
+    {
+      ...def,
+      frame: 0,
+      pivot: [0, 0, 0],
+      anchor: pivot.position.toArray(),
+      members: [0],
+    },
+    pivot.parent,
+    [pivot],
+  );
+}
+
 export function buildArticulation(object, product, pose) {
   const definition = assemblies[product];
   if (!definition) return;
@@ -92,7 +122,11 @@ export function buildArticulation(object, product, pose) {
   const ordered = definition.slotOrder?.map((slot) => children[slot - 1]);
   // Snapshot before reparenting. Never reorder the cached GLB.
   const nodes = [root, ...(ordered ?? children)];
+  const pivots = definition.authoredPivots
+    ? resolvePivots(root, definition.joints)
+    : undefined;
   if (
+    pivots === null ||
     children.length !== definition.count ||
     Object.entries(definition.landmarks).some(
       ([i, name]) => nodes[i]?.userData.name !== name,
@@ -106,7 +140,9 @@ export function buildArticulation(object, product, pose) {
   const joints = new Map();
   for (const def of definition.joints) {
     const parent = def.parent ? joints.get(def.parent).output : root;
-    const joint = createJoint(def, parent, nodes);
+    const joint = pivots
+      ? createAuthoredJoint(def, pivots.get(def.id))
+      : createJoint(def, parent, nodes);
     joints.set(def.id, joint);
   }
   const mounts = new Map(

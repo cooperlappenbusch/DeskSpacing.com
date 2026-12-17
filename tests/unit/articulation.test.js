@@ -91,6 +91,33 @@ const at = (node, ...position) =>
 const close = (point, other) =>
   expect(point.distanceTo(other)).toBeLessThan(1e-6);
 const lx = 'asusPG32UCWMLXPro';
+it.each(['Off', 'On'])(
+  'moves the DualUp %s screen along its authored Ergo pivot chain',
+  async (finish) => {
+    const { actions, arm } = planner();
+    const object = await actions.add(`lgDualUp28mq780Ergo${finish}`);
+    const screen = find(object, 'SCREEN_ACTIVE');
+    const clamp = find(object, 'Clamp_Fixed');
+    const mount = at(clamp, 0, 0, 0);
+    const probe = [0.06, 0.12, 0];
+    const rest = at(screen, ...probe);
+    arm.lock(object, true);
+    for (const { def } of articulationOf(object).joints.values()) {
+      const pivot = find(object, def.node);
+      const point = pivot.worldToLocal(at(screen, ...probe));
+      const axis = new THREE.Vector3(...def.axis);
+      const value = def.type === 'prismatic' ? 40 : 20;
+      if (def.type === 'prismatic') point.addScaledVector(axis, value / 1000);
+      else point.applyAxisAngle(axis, THREE.MathUtils.degToRad(value));
+      const expected = pivot.localToWorld(point);
+      arm.adjust(object, def.id, value);
+      close(at(screen, ...probe), expected);
+      close(at(clamp, 0, 0, 0), mount);
+    }
+    arm.reset(object);
+    close(at(screen, ...probe), rest);
+  },
+);
 it.each(Object.keys(assemblies))(
   'round trips both travel limits and restores every authored node of %s after reset',
   async (id) => {

@@ -248,6 +248,11 @@ tab reloads omit and reindex around imported objects.
    authored child coordinate system. Use shared ancestors for shared motion.
    Supply a marker location for a shared sliding component if its origin lies
    outside the moving part.
+   For an authored pivot hierarchy, set `authoredPivots` and give each joint
+   its original `node` name and parent joint ID. The binder follows that chain
+   from the first GLB root and applies adjustments in each pivot's local axes.
+   The LG DualUp Ergo uses this path and shares its source JSON across both
+   screen variants.
 3. For replaceable panels, supply a rigid VESA socket and a corresponding
    `VESA_CENTER` marker on the panel with +Y up, +Z forward and a compatible
    hole pattern. Register only reviewed panel IDs and marker slots. The
